@@ -181,11 +181,11 @@
 </head>
 <body data-theme="indigo" class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
 
-    <!-- Toast Notification Container (z-[60] aby był zawsze nad oknami modalnymi) -->
-    <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+    <!-- Toast Notification Container (z-[70] zawsze nad wszystkimi modaliami i menu) -->
+    <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-[70] flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- Top Navigation Bar -->
-    <header class="app-header text-white sticky top-0 z-30 shadow-md">
+    <!-- Top Navigation Bar (z-40 aby przy scrollowaniu timeline chował się POD paskiem menu) -->
+    <header class="app-header text-white sticky top-0 z-40 shadow-md">
         <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
                 <a href="#" onclick="goToHomeScreen(event)" class="flex items-center gap-2.5 group focus:outline-none" title="Przejdź na stronę główną">
@@ -206,7 +206,7 @@
                     </div>
                 </a>
                 <button onclick="openChangelogModal()" class="text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 px-2 py-0.5 rounded-full transition cursor-pointer self-start mt-0.5" title="Zobacz co nowego">
-                    v1.5.0
+                    v1.6.0
                 </button>
             </div>
 
@@ -252,7 +252,6 @@
                     </svg>
                 </div>
 
-                <!-- Dynamic Welcome Heading -->
                 <h2 id="auth-welcome-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug">
                     Zaloguj się, żeby założyć blok
                 </h2>
@@ -312,6 +311,15 @@
 
     <!-- MAIN APP SCREEN -->
     <div id="app-screen" class="hidden flex-1 flex flex-col max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 gap-5">
+        <!-- Admin Global Banner -->
+        <div id="admin-global-banner" class="hidden bg-slate-900 text-white rounded-2xl px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-emerald-500 text-slate-950 font-extrabold uppercase text-[10px]">Tryb Administratora</span>
+                <span>Masz pełny podgląd wszystkich utworzonych bloków, miejsc postojowych i rezerwacji w systemie.</span>
+            </div>
+            <div id="admin-global-stats" class="font-mono text-emerald-300 font-bold"></div>
+        </div>
+
         <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
                 <div class="flex items-center gap-2 text-slate-700 font-semibold text-sm shrink-0">
@@ -349,7 +357,7 @@
             </button>
             <button onclick="switchTab('my-spots')" id="tab-btn-my-spots" class="tab-btn py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900">
                 <i class="fa-solid fa-warehouse"></i>
-                <span>Moje miejsce</span>
+                <span id="tab-my-spots-label">Moje miejsce</span>
                 <span id="badge-owner-unread" class="hidden bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">0</span>
             </button>
         </nav>
@@ -395,7 +403,7 @@
                 </div>
             </div>
 
-            <div id="timeline-wrapper" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div id="timeline-wrapper" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden relative z-10">
                 <div id="timeline-container" class="overflow-x-auto timeline-scroll relative"></div>
             </div>
 
@@ -413,8 +421,8 @@
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
                 <div class="flex items-center justify-between mb-4">
                     <div>
-                        <h2 class="text-lg font-extrabold text-slate-900">Moje rezerwacje miejsc</h2>
-                        <p class="text-xs text-slate-500">Miejsca postojowe zarezerwowane przez Ciebie u sąsiadów.</p>
+                        <h2 id="my-bookings-heading" class="text-lg font-extrabold text-slate-900">Moje rezerwacje miejsc</h2>
+                        <p id="my-bookings-subheading" class="text-xs text-slate-500">Miejsca postojowe zarezerwowane przez Ciebie u sąsiadów.</p>
                     </div>
                     <button onclick="refreshAllData()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
                         <i class="fa-solid fa-rotate"></i> Odśwież
@@ -424,7 +432,7 @@
             </div>
         </section>
 
-        <!-- TAB 3: MY SPOTS -->
+        <!-- TAB 3: MY SPOTS / ADMIN SPOTS -->
         <section id="tab-my-spots" class="hidden space-y-5">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button onclick="openAddBuildingModal()" class="p-4 rounded-2xl bg-white hover:bg-slate-50 border-2 border-dashed border-slate-300 text-left transition flex items-center gap-3.5 group">
@@ -453,7 +461,7 @@
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
                 <h3 class="text-lg font-extrabold text-slate-900 mb-1 flex items-center gap-2">
                     <i class="fa-solid fa-users-viewfinder text-accent"></i>
-                    <span>Rezerwacje na Twoje miejsca (Dane kontaktowe sąsiadów)</span>
+                    <span id="incoming-bookings-heading">Rezerwacje na Twoje miejsca (Dane kontaktowe sąsiadów)</span>
                 </h3>
                 <p class="text-xs text-slate-500 mb-4">W razie pilnej potrzeby przestawienia auta masz tu bezpośredni telefon oraz e-mail rezerwującego. Możesz też anulować rezerwację z powiadomieniem e-mail.</p>
                 <div id="owner-incoming-bookings-list" class="space-y-3"></div>
@@ -537,7 +545,6 @@
                     <input type="text" id="new-building-name" oninput="clearDuplicateBuildingWarning()" required placeholder="Zauchy 7" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm">
                 </div>
 
-                <!-- Ostrzeżenie o istniejącym bloku o tym samym adresie -->
                 <div id="duplicate-building-box" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-300 space-y-3">
                     <div class="flex items-start gap-2.5 text-amber-950">
                         <i class="fa-solid fa-triangle-exclamation text-amber-600 text-base mt-0.5"></i>
@@ -840,15 +847,15 @@
         </div>
     </div>
 
-    <!-- 8. CHAT DRAWER (Naprawione zamykanie po kliknięciu tła lub X) -->
+    <!-- 8. PRIVATE 1-ON-1 CHAT DRAWER (Powiązany z miejscem ORAZ konkretnym kontem sąsiada) -->
     <div id="chat-drawer" onclick="if(event.target === this) closeChatDrawer()" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex justify-end">
         <div onclick="event.stopPropagation()" class="bg-white w-full max-w-md h-full flex flex-col shadow-2xl">
             <div class="p-4 btn-accent flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
-                    <i class="fa-solid fa-comments text-xl"></i>
+                    <i class="fa-solid fa-lock text-lg"></i>
                     <div>
-                        <h3 class="font-bold text-base">Czat z sąsiadem / właścicielem</h3>
-                        <p class="text-[11px] text-white/80">Wiadomości są przypisane do wybranego miejsca</p>
+                        <h3 class="font-bold text-base">Prywatny czat 1-na-1</h3>
+                        <p class="text-[11px] text-white/85">Rozmowa przypisana do miejsca i Twojego konta</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeChatDrawer()" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/35 flex items-center justify-center cursor-pointer transition" title="Zamknij czat">
@@ -857,16 +864,16 @@
             </div>
             <div class="p-3 bg-slate-100 border-b border-slate-200 space-y-1.5">
                 <div class="flex items-center justify-between">
-                    <label class="block text-[11px] font-bold text-slate-500 uppercase">Wybierz miejsce / rozmowę:</label>
+                    <label class="block text-[11px] font-bold text-slate-500 uppercase">Wybierz wątek (Miejsce + Sąsiad):</label>
                     <button type="button" onclick="manualRefreshChat()" class="text-[11px] text-accent font-bold hover:underline flex items-center gap-1">
                         <i class="fa-solid fa-rotate"></i> Odśwież
                     </button>
                 </div>
-                <select id="chat-spot-selector" onchange="onChatSpotSelected()" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-800 outline-none"></select>
+                <select id="chat-thread-selector" onchange="onChatThreadSelected()" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-800 outline-none"></select>
             </div>
             <div id="chat-messages-feed" class="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50"></div>
             <form onsubmit="sendChatMessage(event)" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
-                <input type="text" id="chat-input-text" required placeholder="Napisz wiadomość do sąsiada..." class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-sm focus:bg-white outline-none">
+                <input type="text" id="chat-input-text" required placeholder="Napisz prywatną wiadomość..." class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-sm focus:bg-white outline-none">
                 <button type="submit" class="p-3 rounded-xl btn-accent transition shadow-sm" title="Wyślij wiadomość">
                     <i class="fa-solid fa-paper-plane"></i>
                 </button>
@@ -887,7 +894,7 @@
             <div class="space-y-4 text-sm">
                 <div class="p-3.5 rounded-2xl bg-accent-soft border text-slate-900 text-xs leading-relaxed">
                     <strong>Panel widoczny wyłącznie dla administratora (parkujusasiada@gmail.com).</strong><br>
-                    Poniższy skrypt SQL zawiera wszystkie tabele, uprawnienia odczytu bloku z linku oraz poprawione polityki dla wiadomości czatu (`messages`).
+                    Poniższy skrypt SQL dodaje kolumnę <code>neighbor_id</code> do tabeli <code>messages</code> (prywatne rozmowy przypisane do konta sąsiada i miejsca) oraz pełne uprawnienia odczytu wszystkich bloków, miejsc i rezerwacji dla konta administratora.
                 </div>
                 <div class="grid grid-cols-1 gap-3">
                     <div>
@@ -978,15 +985,19 @@ CREATE TABLE IF NOT EXISTS bookings (
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
--- 6. Wiadomości czatu
+-- 6. Prywatne wiadomości czatu (powiązane z miejscem ORAZ konkretnym sąsiadem)
 CREATE TABLE IF NOT EXISTS messages (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   spot_id UUID REFERENCES parking_spots(id) ON DELETE CASCADE,
+  neighbor_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
   sender_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
   sender_email TEXT NOT NULL,
   content TEXT NOT NULL,
   created_at TIMESTAMPTZ DEFAULT now()
 );
+
+ALTER TABLE messages ADD COLUMN IF NOT EXISTS neighbor_id UUID REFERENCES auth.users(id) ON DELETE CASCADE;
+UPDATE messages SET neighbor_id = sender_id WHERE neighbor_id IS NULL;
 
 -- Uprawnienia GRANT
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
@@ -1003,7 +1014,7 @@ ALTER TABLE availabilities ENABLE ROW LEVEL SECURITY;
 ALTER TABLE bookings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE messages ENABLE ROW LEVEL SECURITY;
 
--- Polityki dostępu
+-- Polityki dostępu (z pełnym podglądem dla administratora parkujusasiada@gmail.com)
 DROP POLICY IF EXISTS "Read buildings by invite or membership" ON buildings;
 CREATE POLICY "Read buildings by invite or membership" ON buildings FOR SELECT TO anon, authenticated USING (true);
 
@@ -1011,19 +1022,27 @@ DROP POLICY IF EXISTS "Insert buildings authenticated" ON buildings;
 CREATE POLICY "Insert buildings authenticated" ON buildings FOR INSERT TO authenticated WITH CHECK (auth.uid() = created_by);
 
 DROP POLICY IF EXISTS "Manage own memberships" ON building_members;
-CREATE POLICY "Manage own memberships" ON building_members FOR ALL TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "Manage own memberships" ON building_members FOR ALL TO authenticated USING (
+  auth.uid() = user_id OR (auth.jwt() ->> 'email') = 'parkujusasiada@gmail.com'
+) WITH CHECK (auth.uid() = user_id);
 
 DROP POLICY IF EXISTS "Read spots in joined buildings" ON parking_spots;
 CREATE POLICY "Read spots in joined buildings" ON parking_spots FOR SELECT TO authenticated USING (
-  EXISTS (SELECT 1 FROM building_members bm WHERE bm.building_id = parking_spots.building_id AND bm.user_id = auth.uid())
+  (auth.jwt() ->> 'email') = 'parkujusasiada@gmail.com'
+  OR EXISTS (SELECT 1 FROM building_members bm WHERE bm.building_id = parking_spots.building_id AND bm.user_id = auth.uid())
 );
 
 DROP POLICY IF EXISTS "Manage own spots" ON parking_spots;
-CREATE POLICY "Manage own spots" ON parking_spots FOR ALL TO authenticated USING (auth.uid() = owner_id) WITH CHECK (auth.uid() = owner_id);
+CREATE POLICY "Manage own spots" ON parking_spots FOR ALL TO authenticated USING (
+  auth.uid() = owner_id OR (auth.jwt() ->> 'email') = 'parkujusasiada@gmail.com'
+) WITH CHECK (
+  auth.uid() = owner_id OR (auth.jwt() ->> 'email') = 'parkujusasiada@gmail.com'
+);
 
 DROP POLICY IF EXISTS "Read availabilities in joined buildings" ON availabilities;
 CREATE POLICY "Read availabilities in joined buildings" ON availabilities FOR SELECT TO authenticated USING (
-  EXISTS (
+  (auth.jwt() ->> 'email') = 'parkujusasiada@gmail.com'
+  OR EXISTS (
     SELECT 1 FROM parking_spots ps
     JOIN building_members bm ON bm.building_id = ps.building_id
     WHERE ps.id = availabilities.spot_id AND bm.user_id = auth.uid()
@@ -1032,14 +1051,17 @@ CREATE POLICY "Read availabilities in joined buildings" ON availabilities FOR SE
 
 DROP POLICY IF EXISTS "Manage own spot availabilities" ON availabilities;
 CREATE POLICY "Manage own spot availabilities" ON availabilities FOR ALL TO authenticated USING (
-  EXISTS (SELECT 1 FROM parking_spots ps WHERE ps.id = availabilities.spot_id AND ps.owner_id = auth.uid())
+  (auth.jwt() ->> 'email') = 'parkujusasiada@gmail.com'
+  OR EXISTS (SELECT 1 FROM parking_spots ps WHERE ps.id = availabilities.spot_id AND ps.owner_id = auth.uid())
 ) WITH CHECK (
-  EXISTS (SELECT 1 FROM parking_spots ps WHERE ps.id = availabilities.spot_id AND ps.owner_id = auth.uid())
+  (auth.jwt() ->> 'email') = 'parkujusasiada@gmail.com'
+  OR EXISTS (SELECT 1 FROM parking_spots ps WHERE ps.id = availabilities.spot_id AND ps.owner_id = auth.uid())
 );
 
 DROP POLICY IF EXISTS "Read bookings in joined buildings" ON bookings;
 CREATE POLICY "Read bookings in joined buildings" ON bookings FOR SELECT TO authenticated USING (
-  EXISTS (
+  (auth.jwt() ->> 'email') = 'parkujusasiada@gmail.com'
+  OR EXISTS (
     SELECT 1 FROM parking_spots ps
     JOIN building_members bm ON bm.building_id = ps.building_id
     WHERE ps.id = bookings.spot_id AND bm.user_id = auth.uid()
@@ -1051,20 +1073,17 @@ CREATE POLICY "Insert booking authenticated" ON bookings FOR INSERT TO authentic
 
 DROP POLICY IF EXISTS "Update booking by renter or owner" ON bookings;
 CREATE POLICY "Update booking by renter or owner" ON bookings FOR UPDATE TO authenticated USING (
-  auth.uid() = renter_id OR EXISTS (SELECT 1 FROM parking_spots ps WHERE ps.id = bookings.spot_id AND ps.owner_id = auth.uid())
+  auth.uid() = renter_id
+  OR (auth.jwt() ->> 'email') = 'parkujusasiada@gmail.com'
+  OR EXISTS (SELECT 1 FROM parking_spots ps WHERE ps.id = bookings.spot_id AND ps.owner_id = auth.uid())
 );
 
 DROP POLICY IF EXISTS "Read and send messages in joined buildings" ON messages;
 CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL TO authenticated USING (
-  EXISTS (
-    SELECT 1 FROM parking_spots ps
-    JOIN building_members bm ON bm.building_id = ps.building_id
-    WHERE ps.id = messages.spot_id AND bm.user_id = auth.uid()
-  )
-  OR EXISTS (
-    SELECT 1 FROM parking_spots ps
-    WHERE ps.id = messages.spot_id AND ps.owner_id = auth.uid()
-  )
+  auth.uid() = neighbor_id
+  OR auth.uid() = sender_id
+  OR (auth.jwt() ->> 'email') = 'parkujusasiada@gmail.com'
+  OR EXISTS (SELECT 1 FROM parking_spots ps WHERE ps.id = messages.spot_id AND ps.owner_id = auth.uid())
 ) WITH CHECK (
   auth.uid() = sender_id
 );</pre>
@@ -1078,7 +1097,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
         <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl max-h-[85vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center gap-2">
-                    <span class="px-2.5 py-1 rounded-full badge-accent font-extrabold text-xs">v1.5.0</span>
+                    <span class="px-2.5 py-1 rounded-full badge-accent font-extrabold text-xs">v1.6.0</span>
                     <h3 class="text-lg font-extrabold text-slate-900">Co nowego w aplikacji?</h3>
                 </div>
                 <button type="button" onclick="closeModal('changelog-modal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
@@ -1121,23 +1140,30 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
     </div>
 
     <script>
-        const APP_VERSION = '1.5.0';
+        const APP_VERSION = '1.6.0';
         const ADMIN_EMAIL = 'parkujusasiada@gmail.com';
-        const DEMO_STORAGE_KEY = 'parkuju_demo_state_v1';
+        const DEMO_STORAGE_KEY = 'parkuju_demo_state_v2';
 
         const DEFAULT_SUPABASE_URL = 'https://zopkfvqfxxksgovhcxrc.supabase.co';
         const DEFAULT_SUPABASE_KEY = 'sb_publishable_U0xNEseKCVTqbhOVBoBIWA_l9W5I1Ro';
 
         const CHANGELOG_HISTORY = [
             {
+                version: '1.6.0',
+                label: 'Wersja 1.6.0 (Aktualna)',
+                items: [
+                    '<strong>Prywatne wątki czatu 1-na-1:</strong> Wiadomości są teraz powiązane z miejscem ORAZ konkretnym kontem sąsiada — inni sąsiedzi nie widzą Twoich rozmów z właścicielem.',
+                    '<strong>Globalny widok administratora:</strong> Konto <code>parkujusasiada@gmail.com</code> widzi wszystkie utworzone bloki, miejsca postojowe i rezerwacje w całej bazie.',
+                    '<strong>Węższa oś czasu na mobile i poprawiony z-index:</strong> Lewa kolumna <em>Miejsce / Czas</em> nie zasłania górnego menu podczas przewijania i zajmuje znacznie mniej miejsca na ekranie smartfona.'
+                ]
+            },
+            {
                 version: '1.5.0',
-                label: 'Wersja 1.5.0 (Aktualna)',
+                label: 'Wersja 1.5.0',
                 items: [
                     '<strong>Uprawnienia administratora:</strong> Przycisk <em>Baza / SQL</em> widoczny wyłącznie dla administratora (<code>parkujusasiada@gmail.com</code>).',
-                    '<strong>Naprawiony czat z właścicielem:</strong> Bezproblemowe zamykanie okna rozmowy, dostarczanie wiadomości do właściciela miejsca oraz licznik nieprzeczytanych wiadomości.',
-                    '<strong>Spójne motywy kolorystyczne:</strong> Wybrany motyw zmienia teraz wszystkie przyciski akcji, paski dostępności i akcenty.',
-                    '<strong>Favicon i klikalne logo:</strong> Ikona samochodu ze znakiem P na karcie przeglądarki, powrót na stronę główną po kliknięciu logo oraz nowa nazwa <em>Parkuj u Sąsiada</em>.',
-                    '<strong>Rozwijana historia zmian:</strong> Wyświetlanie 3 najnowszych wersji z przyciskiem <em>Pokaż więcej</em>.'
+                    '<strong>Naprawiony czat z właścicielem:</strong> Bezproblemowe zamykanie okna rozmowy, dostarczanie wiadomości i licznik nieprzeczytanych.',
+                    '<strong>Spójne motywy kolorystyczne, favicon oraz nazwa Parkuj u Sąsiada.</strong>'
                 ]
             },
             {
@@ -1262,13 +1288,21 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
 
         function updateAdminUiVisibility() {
             const adminBtn = document.getElementById('admin-db-btn');
-            if (!adminBtn) return;
-            if (isCurrentUserAdmin()) {
-                adminBtn.classList.remove('hidden');
-                adminBtn.classList.add('flex');
-            } else {
-                adminBtn.classList.add('hidden');
-                adminBtn.classList.remove('flex');
+            const adminBanner = document.getElementById('admin-global-banner');
+            const isAdmin = isCurrentUserAdmin();
+
+            if (adminBtn) {
+                if (isAdmin) {
+                    adminBtn.classList.remove('hidden');
+                    adminBtn.classList.add('flex');
+                } else {
+                    adminBtn.classList.add('hidden');
+                    adminBtn.classList.remove('flex');
+                }
+            }
+            if (adminBanner) {
+                if (isAdmin) adminBanner.classList.remove('hidden');
+                else adminBanner.classList.add('hidden');
             }
         }
 
@@ -1601,14 +1635,16 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                     {
                         id: 'msg-1',
                         spot_id: 'spot-102',
+                        neighbor_id: 'demo-user-001',
                         sender_id: 'neighbor-anna',
                         sender_email: 'anna.nowak@blok.pl',
-                        content: 'Cześć! Wyjeżdżam na weekend, śmiało korzystajcie z miejsca #27.',
+                        content: 'Cześć Janek! Wyjeżdżam na weekend, śmiało korzystaj z miejsca #27.',
                         created_at: h(-3)
                     },
                     {
                         id: 'msg-2',
                         spot_id: 'spot-101',
+                        neighbor_id: 'neighbor-kasia',
                         sender_id: 'neighbor-kasia',
                         sender_email: 'kasia.wisniewska@blok.pl',
                         content: 'Dzień dobry! Czy na miejscu #12 zmieści się kombi?',
@@ -1645,7 +1681,8 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             document.getElementById('logout-btn').classList.remove('hidden');
             document.getElementById('floating-chat-btn').classList.remove('hidden');
 
-            updateHeaderModeBadge(isDemoMode ? `Tryb Demo • ${currentUser.email}` : `Zalogowano: ${currentUser.email}`);
+            const roleSuffix = isCurrentUserAdmin() ? ' (Admin)' : '';
+            updateHeaderModeBadge(isDemoMode ? `Tryb Demo • ${currentUser.email}` : `Zalogowano: ${currentUser.email}${roleSuffix}`);
 
             let pendingInvite = null;
             try { pendingInvite = localStorage.getItem('parkuju_pending_invite'); } catch (e) {}
@@ -1664,6 +1701,20 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             }, 6000);
         }
 
+        // Pomocnik: zwraca wiadomości widoczne wyłącznie dla zalogowanego konta (prywatne 1-na-1)
+        function getVisibleMessagesForCurrentUser() {
+            if (!currentUser) return [];
+            const myOwnedSpotIds = new Set(state.spots.filter(s => s.owner_id === currentUser.id).map(s => s.id));
+            return state.messages.filter(m => {
+                const neighborId = m.neighbor_id || m.sender_id;
+                // Jestem sąsiadem biorącym udział w tym wątku
+                if (neighborId === currentUser.id) return true;
+                // Jestem właścicielem tego miejsca postojowego
+                if (myOwnedSpotIds.has(m.spot_id)) return true;
+                return false;
+            });
+        }
+
         async function syncMessagesOnly() {
             if (!supabaseClient || !currentUser || state.spots.length === 0) return;
             const spotIds = state.spots.map(s => s.id);
@@ -1677,8 +1728,8 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                 updateUnreadMessageBadges();
                 const drawer = document.getElementById('chat-drawer');
                 if (drawer && !drawer.classList.contains('hidden')) {
-                    const activeSpot = document.getElementById('chat-spot-selector').value;
-                    if (activeSpot) markSpotMessagesAsRead(activeSpot);
+                    const activeThreadKey = document.getElementById('chat-thread-selector').value;
+                    if (activeThreadKey) markThreadMessagesAsRead(activeThreadKey);
                     renderChatMessages();
                 }
             }
@@ -1687,43 +1738,77 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
         function getLastReadMap() {
             if (!currentUser) return {};
             try {
-                const raw = localStorage.getItem(`parkuju_chat_read_${currentUser.id}`);
+                const raw = localStorage.getItem(`parkuju_chat_read_v2_${currentUser.id}`);
                 return raw ? JSON.parse(raw) : {};
             } catch (e) { return {}; }
         }
 
-        function markSpotMessagesAsRead(spotId) {
-            if (!currentUser || !spotId) return;
+        function makeThreadKey(spotId, neighborId) {
+            return `${spotId}::${neighborId}`;
+        }
+
+        function parseThreadKey(key) {
+            if (!key || !key.includes('::')) return { spotId: '', neighborId: '' };
+            const [spotId, neighborId] = key.split('::');
+            return { spotId, neighborId };
+        }
+
+        function markThreadMessagesAsRead(threadKey) {
+            if (!currentUser || !threadKey) return;
             const map = getLastReadMap();
-            map[spotId] = new Date().toISOString();
+            map[threadKey] = new Date().toISOString();
             try {
-                localStorage.setItem(`parkuju_chat_read_${currentUser.id}`, JSON.stringify(map));
+                localStorage.setItem(`parkuju_chat_read_v2_${currentUser.id}`, JSON.stringify(map));
             } catch (e) {}
             updateUnreadMessageBadges();
         }
 
+        function getUnreadCountForThread(threadKey) {
+            if (!currentUser) return 0;
+            const { spotId, neighborId } = parseThreadKey(threadKey);
+            const map = getLastReadMap();
+            const lastReadIso = map[threadKey] || '1970-01-01T00:00:00.000Z';
+            const lastReadTime = new Date(lastReadIso).getTime();
+
+            return getVisibleMessagesForCurrentUser().filter(m => {
+                const msgNeighbor = m.neighbor_id || m.sender_id;
+                return m.spot_id === spotId &&
+                    msgNeighbor === neighborId &&
+                    m.sender_id !== currentUser.id &&
+                    new Date(m.created_at).getTime() > lastReadTime;
+            }).length;
+        }
+
         function getUnreadCountForSpot(spotId) {
             if (!currentUser) return 0;
+            const visible = getVisibleMessagesForCurrentUser().filter(m => m.spot_id === spotId && m.sender_id !== currentUser.id);
             const map = getLastReadMap();
-            const lastReadIso = map[spotId] || '1970-01-01T00:00:00.000Z';
-            const lastReadTime = new Date(lastReadIso).getTime();
-            return state.messages.filter(m =>
-                m.spot_id === spotId &&
-                m.sender_id !== currentUser.id &&
-                new Date(m.created_at).getTime() > lastReadTime
-            ).length;
+            return visible.filter(m => {
+                const msgNeighbor = m.neighbor_id || m.sender_id;
+                const tKey = makeThreadKey(spotId, msgNeighbor);
+                const lastReadTime = new Date(map[tKey] || '1970-01-01T00:00:00.000Z').getTime();
+                return new Date(m.created_at).getTime() > lastReadTime;
+            }).length;
         }
 
         function updateUnreadMessageBadges() {
             if (!currentUser) return;
             const mySpotIds = new Set(state.spots.filter(s => s.owner_id === currentUser.id).map(s => s.id));
+            const visible = getVisibleMessagesForCurrentUser();
+            const map = getLastReadMap();
+
             let totalUnreadAll = 0;
             let totalUnreadOwner = 0;
 
-            state.spots.forEach(s => {
-                const c = getUnreadCountForSpot(s.id);
-                totalUnreadAll += c;
-                if (mySpotIds.has(s.id)) totalUnreadOwner += c;
+            visible.forEach(m => {
+                if (m.sender_id === currentUser.id) return;
+                const msgNeighbor = m.neighbor_id || m.sender_id;
+                const tKey = makeThreadKey(m.spot_id, msgNeighbor);
+                const lastReadTime = new Date(map[tKey] || '1970-01-01T00:00:00.000Z').getTime();
+                if (new Date(m.created_at).getTime() > lastReadTime) {
+                    totalUnreadAll++;
+                    if (mySpotIds.has(m.spot_id)) totalUnreadOwner++;
+                }
             });
 
             const floatBadge = document.getElementById('unread-chat-badge');
@@ -1749,47 +1834,71 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
 
         async function refreshAllData() {
             if (!currentUser) return;
+            const isAdmin = isCurrentUserAdmin();
+
             if (isDemoMode) {
                 initDemoDataIfEmpty();
             } else if (supabaseClient) {
-                const { data: memberRows } = await supabaseClient
-                    .from('building_members')
-                    .select('building_id, buildings(*)')
-                    .eq('user_id', currentUser.id);
-
-                state.buildings = (memberRows || []).map(r => r.buildings).filter(Boolean);
-
-                // Pobierz też bloki, w których użytkownik jest właścicielem miejsca (gdyby brakowało wpisu w building_members)
-                const { data: ownSpotsRaw } = await supabaseClient
-                    .from('parking_spots')
-                    .select('building_id, buildings(*)')
-                    .eq('owner_id', currentUser.id);
-
-                (ownSpotsRaw || []).forEach(r => {
-                    if (r.buildings && !state.buildings.some(b => b.id === r.buildings.id)) {
-                        state.buildings.push(r.buildings);
-                    }
-                });
-
-                const buildingIds = state.buildings.map(b => b.id);
-                if (buildingIds.length > 0) {
-                    const { data: spotsData } = await supabaseClient.from('parking_spots').select('*').in('building_id', buildingIds);
-                    state.spots = spotsData || [];
-                    const spotIds = state.spots.map(s => s.id);
-                    if (spotIds.length > 0) {
-                        const [avRes, bkRes, msgRes] = await Promise.all([
-                            supabaseClient.from('availabilities').select('*').in('spot_id', spotIds),
-                            supabaseClient.from('bookings').select('*').in('spot_id', spotIds),
-                            supabaseClient.from('messages').select('*').in('spot_id', spotIds).order('created_at', { ascending: true })
-                        ]);
-                        state.availabilities = avRes.data || [];
-                        state.bookings = bkRes.data || [];
-                        state.messages = msgRes.data || [];
-                    } else {
-                        state.availabilities = []; state.bookings = []; state.messages = [];
-                    }
+                if (isAdmin) {
+                    // ADMINISTRATOR: pobiera WSZYSTKIE bloki, miejsca, dostępności i rezerwacje z całej bazy
+                    const [bldRes, spotsRes, avRes, bkRes, msgRes] = await Promise.all([
+                        supabaseClient.from('buildings').select('*').order('created_at', { ascending: false }),
+                        supabaseClient.from('parking_spots').select('*').order('created_at', { ascending: false }),
+                        supabaseClient.from('availabilities').select('*'),
+                        supabaseClient.from('bookings').select('*').order('start_time', { ascending: false }),
+                        supabaseClient.from('messages').select('*').order('created_at', { ascending: true })
+                    ]);
+                    state.buildings = bldRes.data || [];
+                    state.spots = spotsRes.data || [];
+                    state.availabilities = avRes.data || [];
+                    state.bookings = bkRes.data || [];
+                    state.messages = msgRes.data || [];
                 } else {
-                    state.spots = []; state.availabilities = []; state.bookings = []; state.messages = [];
+                    const { data: memberRows } = await supabaseClient
+                        .from('building_members')
+                        .select('building_id, buildings(*)')
+                        .eq('user_id', currentUser.id);
+
+                    state.buildings = (memberRows || []).map(r => r.buildings).filter(Boolean);
+
+                    const { data: ownSpotsRaw } = await supabaseClient
+                        .from('parking_spots')
+                        .select('building_id, buildings(*)')
+                        .eq('owner_id', currentUser.id);
+
+                    (ownSpotsRaw || []).forEach(r => {
+                        if (r.buildings && !state.buildings.some(b => b.id === r.buildings.id)) {
+                            state.buildings.push(r.buildings);
+                        }
+                    });
+
+                    const buildingIds = state.buildings.map(b => b.id);
+                    if (buildingIds.length > 0) {
+                        const { data: spotsData } = await supabaseClient.from('parking_spots').select('*').in('building_id', buildingIds);
+                        state.spots = spotsData || [];
+                        const spotIds = state.spots.map(s => s.id);
+                        if (spotIds.length > 0) {
+                            const [avRes, bkRes, msgRes] = await Promise.all([
+                                supabaseClient.from('availabilities').select('*').in('spot_id', spotIds),
+                                supabaseClient.from('bookings').select('*').in('spot_id', spotIds),
+                                supabaseClient.from('messages').select('*').in('spot_id', spotIds).order('created_at', { ascending: true })
+                            ]);
+                            state.availabilities = avRes.data || [];
+                            state.bookings = bkRes.data || [];
+                            state.messages = msgRes.data || [];
+                        } else {
+                            state.availabilities = []; state.bookings = []; state.messages = [];
+                        }
+                    } else {
+                        state.spots = []; state.availabilities = []; state.bookings = []; state.messages = [];
+                    }
+                }
+            }
+
+            if (isAdmin) {
+                const statsEl = document.getElementById('admin-global-stats');
+                if (statsEl) {
+                    statsEl.textContent = `Bloki: ${state.buildings.length} | Miejsca: ${state.spots.length} | Rezerwacje: ${state.bookings.length}`;
                 }
             }
 
@@ -1797,7 +1906,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             renderTimeline();
             renderMyBookings();
             renderOwnerPanel();
-            populateChatSpotSelector();
+            populateChatThreadSelector();
             updateUnreadMessageBadges();
         }
 
@@ -1818,7 +1927,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             }
 
             sel.innerHTML = state.buildings.map(b =>
-                `<option value="${b.id}" ${b.id === activeBuildingId ? 'selected' : ''}>${escapeHtml(b.name)}</option>`
+                `<option value="${b.id}" ${b.id === activeBuildingId ? 'selected' : ''}>${escapeHtml(b.name)} (${escapeHtml(b.invite_code)})</option>`
             ).join('');
 
             const activeBld = state.buildings.find(b => b.id === activeBuildingId);
@@ -1832,7 +1941,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             activeBuildingId = document.getElementById('building-selector').value;
             renderBuildingSelector();
             renderTimeline();
-            populateChatSpotSelector();
+            populateChatThreadSelector();
         }
 
         function copyBuildingInviteLink() {
@@ -2060,7 +2169,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             let nowLineHtml = '';
             if (now >= rangeStart && now <= rangeEnd) {
                 const pct = ((now - rangeStart) / (rangeEnd - rangeStart)) * 100;
-                nowLineHtml = `<div style="left:${pct}%" class="absolute top-0 bottom-0 w-0.5 bg-amber-500 z-20 pointer-events-none"><div class="w-2 h-2 rounded-full bg-amber-500 -ml-[3px] -mt-1"></div></div>`;
+                nowLineHtml = `<div style="left:${pct}%" class="absolute top-0 bottom-0 w-0.5 bg-amber-500 z-10 pointer-events-none"><div class="w-2 h-2 rounded-full bg-amber-500 -ml-[3px] -mt-1"></div></div>`;
             }
 
             let rowsHtml = '';
@@ -2082,7 +2191,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                     barsHtml += `
                         <button type="button" onclick="openBookingModal('${av.id}')" style="left:${leftPct}%; width:${Math.max(widthPct, 2)}%"
                             title="WOLNE: ${formatFullDateTime(avStart)} - ${formatFullDateTime(avEnd)} (${escapeHtml(av.price_text)})"
-                            class="absolute top-2 bottom-2 rounded-lg bar-free-accent text-[11px] font-bold px-2 flex items-center gap-1 shadow-sm transition cursor-pointer overflow-hidden whitespace-nowrap z-10 border">
+                            class="absolute top-2 bottom-2 rounded-lg bar-free-accent text-[11px] font-bold px-2 flex items-center gap-1 shadow-sm transition cursor-pointer overflow-hidden whitespace-nowrap z-[5] border">
                             <i class="fa-solid fa-circle-check text-[10px] shrink-0"></i>
                             <span class="truncate">${escapeHtml(av.price_text)}</span>
                         </button>`;
@@ -2101,7 +2210,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                     barsHtml += `
                         <div style="left:${leftPct}%; width:${Math.max(widthPct, 2)}%"
                             title="ZAREZERWOWANE: ${formatFullDateTime(bkStart)} - ${formatFullDateTime(bkEnd)}"
-                            class="absolute top-1.5 bottom-1.5 rounded-lg ${isMine ? 'bg-slate-800 border-slate-950' : 'bg-rose-500 border-rose-700'} text-white text-[11px] font-bold px-2 flex items-center gap-1 shadow-md overflow-hidden whitespace-nowrap z-20 border">
+                            class="absolute top-1.5 bottom-1.5 rounded-lg ${isMine ? 'bg-slate-800 border-slate-950' : 'bg-rose-500 border-rose-700'} text-white text-[11px] font-bold px-2 flex items-center gap-1 shadow-md overflow-hidden whitespace-nowrap z-10 border">
                             <i class="fa-solid fa-lock text-[10px] shrink-0"></i>
                             <span class="truncate">${isMine ? 'Twoja rezerwacja' : 'Zarezerwowane'}</span>
                         </div>`;
@@ -2112,19 +2221,20 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                     gridLinesHtml += `<div style="width:${intervalWidth}px" class="shrink-0 h-full border-r ${s % intervalsPerDay === 0 ? 'border-slate-300' : 'border-slate-100'}"></div>`;
                 }
 
+                // Węższa lewa kolumna (w-28 sm:w-44) oraz z-20 (poniżej paska menu z-40)
                 rowsHtml += `
                     <div class="flex border-b border-slate-200 hover:bg-slate-50/60 transition">
-                        <div class="w-40 sm:w-52 shrink-0 sticky left-0 z-30 bg-white border-r border-slate-200 p-3 flex flex-col justify-center shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)]">
-                            <div class="flex items-center gap-1.5">
-                                <span class="font-extrabold text-slate-900 text-xs sm:text-sm truncate">${escapeHtml(spot.spot_number)}</span>
-                                ${isOwn ? '<span class="text-[10px] badge-accent font-bold px-1.5 py-0.5 rounded">Twoje</span>' : ''}
+                        <div class="w-28 sm:w-44 shrink-0 sticky left-0 z-20 bg-white border-r border-slate-200 px-2 py-2 sm:p-2.5 flex flex-col justify-center shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)]">
+                            <div class="flex items-center gap-1 min-w-0">
+                                <span class="font-extrabold text-slate-900 text-[11px] sm:text-xs truncate" title="${escapeHtml(spot.spot_number)}">${escapeHtml(spot.spot_number)}</span>
+                                ${isOwn ? '<span class="text-[9px] badge-accent font-bold px-1 py-0.2 rounded shrink-0">Ja</span>' : ''}
                             </div>
-                            <span class="text-[11px] text-slate-500 truncate">${escapeHtml(spot.level_desc || 'Garaż')}</span>
+                            <span class="text-[10px] text-slate-500 truncate">${escapeHtml(spot.level_desc || 'Garaż')}</span>
                             <div class="mt-1 flex items-center gap-2">
-                                <button onclick="openChatForSpot('${spot.id}')" class="text-[11px] text-accent hover:underline font-semibold flex items-center gap-1">
+                                <button onclick="openChatForSpot('${spot.id}')" class="text-[10px] text-accent hover:underline font-semibold flex items-center gap-0.5">
                                     <i class="fa-regular fa-comment-dots"></i> Czat
                                 </button>
-                                ${spot.coffee_link ? `<button onclick="openCoffeeModal('${spot.id}')" class="text-[11px] text-amber-600 hover:underline font-semibold"><i class="fa-solid fa-mug-hot"></i> Kawa</button>` : ''}
+                                ${spot.coffee_link ? `<button onclick="openCoffeeModal('${spot.id}')" class="text-[10px] text-amber-600 hover:underline font-semibold"><i class="fa-solid fa-mug-hot"></i> Kawa</button>` : ''}
                             </div>
                         </div>
                         <div style="width:${gridWidthPx}px" class="relative h-14 shrink-0 flex">
@@ -2135,11 +2245,13 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                     </div>`;
             });
 
+            // Nagłówek lewej kolumny: "Miejsce" nad "Czas", bez "(6h)", węższy (w-28 sm:w-44) i z-20
             container.innerHTML = `
                 <div class="inline-block min-w-full">
                     <div class="flex border-b border-slate-300">
-                        <div class="w-40 sm:w-52 shrink-0 sticky left-0 z-30 bg-slate-100 border-r border-slate-300 p-3 flex items-center font-extrabold text-xs text-slate-700 uppercase tracking-wider">
-                            Miejsce / Przedział (6h)
+                        <div class="w-28 sm:w-44 shrink-0 sticky left-0 z-20 bg-slate-100 border-r border-slate-300 px-2.5 py-1.5 flex flex-col justify-center leading-tight">
+                            <span class="font-extrabold text-[11px] sm:text-xs text-slate-800 uppercase tracking-wide">Miejsce</span>
+                            <span class="font-semibold text-[10px] text-slate-500 uppercase tracking-wider">Czas</span>
                         </div>
                         <div style="width:${gridWidthPx}px" class="shrink-0">
                             <div class="flex border-b border-slate-200">${dayHeadersHtml}</div>
@@ -2295,13 +2407,19 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
         function renderMyBookings() {
             const listEl = document.getElementById('my-bookings-list');
             const badgeEl = document.getElementById('badge-my-bookings');
+            const headingEl = document.getElementById('my-bookings-heading');
+            const subheadingEl = document.getElementById('my-bookings-subheading');
             if (!listEl || !currentUser) return;
 
-            const mine = state.bookings
-                .filter(b => b.renter_id === currentUser.id)
-                .sort((a, b) => new Date(b.start_time) - new Date(a.start_time));
+            const isAdmin = isCurrentUserAdmin();
+            if (headingEl) headingEl.textContent = isAdmin ? 'Wszystkie rezerwacje w systemie (Administrator)' : 'Moje rezerwacje miejsc';
+            if (subheadingEl) subheadingEl.textContent = isAdmin ? 'Pełna lista rezerwacji ze wszystkich bloków.' : 'Miejsca postojowe zarezerwowane przez Ciebie u sąsiadów.';
 
-            const activeCount = mine.filter(b => b.status === 'confirmed' && new Date(b.end_time) > new Date()).length;
+            const targetList = isAdmin
+                ? [...state.bookings].sort((a, b) => new Date(b.start_time) - new Date(a.start_time))
+                : state.bookings.filter(b => b.renter_id === currentUser.id).sort((a, b) => new Date(b.start_time) - new Date(a.start_time));
+
+            const activeCount = targetList.filter(b => b.status === 'confirmed' && new Date(b.end_time) > new Date()).length;
             if (badgeEl) {
                 if (activeCount > 0) {
                     badgeEl.textContent = activeCount;
@@ -2311,29 +2429,32 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                 }
             }
 
-            if (mine.length === 0) {
-                listEl.innerHTML = `<div class="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-300"><i class="fa-regular fa-calendar-xmark text-3xl text-slate-300 mb-2"></i><p class="font-bold text-slate-700 text-sm">Nie masz jeszcze żadnych rezerwacji</p></div>`;
+            if (targetList.length === 0) {
+                listEl.innerHTML = `<div class="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-300"><i class="fa-regular fa-calendar-xmark text-3xl text-slate-300 mb-2"></i><p class="font-bold text-slate-700 text-sm">Brak rezerwacji do wyświetlenia</p></div>`;
                 return;
             }
 
-            listEl.innerHTML = mine.map(bk => {
+            listEl.innerHTML = targetList.map(bk => {
                 const spot = state.spots.find(s => s.id === bk.spot_id);
+                const bld = spot ? state.buildings.find(b => b.id === spot.building_id) : null;
                 const spotLabel = spot ? `${spot.spot_number} (${spot.level_desc || ''})` : 'Miejsce postojowe';
                 const isConfirmed = bk.status === 'confirmed';
                 const statusBadge = isConfirmed
                     ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold badge-accent">Potwierdzona</span>'
                     : (bk.status === 'cancelled_by_owner'
                         ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">Anulowana przez właściciela</span>'
-                        : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700">Anulowana przez Ciebie</span>');
+                        : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700">Anulowana</span>');
 
                 return `
                     <div class="p-4 rounded-2xl border ${isConfirmed ? 'border-slate-200 bg-white' : 'border-rose-200 bg-rose-50/40'} shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div class="space-y-1">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="font-extrabold text-slate-900 text-base">${escapeHtml(spotLabel)}</span>
+                                ${bld ? `<span class="text-[11px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded">${escapeHtml(bld.name)}</span>` : ''}
                                 ${statusBadge}
                             </div>
                             <p class="text-xs text-slate-700"><i class="fa-regular fa-clock text-accent mr-1"></i>Termin: <strong>${formatFullDateTime(bk.start_time)}</strong> – <strong>${formatFullDateTime(bk.end_time)}</strong></p>
+                            ${isAdmin ? `<p class="text-xs text-slate-600">Rezerwujący: <strong>${escapeHtml(bk.renter_name)}</strong> (${escapeHtml(bk.renter_email)}, tel: ${escapeHtml(bk.renter_phone)})</p>` : ''}
                             ${spot ? `<p class="text-xs text-slate-500">Właściciel: <strong>${escapeHtml(spot.owner_email)}</strong> • Tel: <a href="tel:${escapeHtml(spot.owner_phone)}" class="text-accent font-semibold underline">${escapeHtml(spot.owner_phone)}</a></p>` : ''}
                             ${bk.cancel_reason ? `<p class="text-xs text-rose-700 font-semibold mt-1"><i class="fa-solid fa-circle-info mr-1"></i>Powód anulowania: ${escapeHtml(bk.cancel_reason)}</p>` : ''}
                         </div>
@@ -2354,7 +2475,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                 const { error } = await supabaseClient.from('bookings').update({ status: 'cancelled_by_renter' }).eq('id', bookingId);
                 if (error) { showToast('Błąd anulowania: ' + error.message, 'error'); return; }
             }
-            showToast('Twoja rezerwacja została anulowana, a miejsce wróciło na oś czasu.', 'info');
+            showToast('Rezerwacja została anulowana, a miejsce wróciło na oś czasu.', 'info');
             await refreshAllData();
         }
 
@@ -2666,16 +2787,28 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
         function renderOwnerPanel() {
             const spotsContainer = document.getElementById('owner-spots-container');
             const incomingContainer = document.getElementById('owner-incoming-bookings-list');
+            const tabLabel = document.getElementById('tab-my-spots-label');
+            const incomingHeading = document.getElementById('incoming-bookings-heading');
             if (!spotsContainer || !incomingContainer || !currentUser) return;
 
-            const mySpots = state.spots.filter(s => s.owner_id === currentUser.id);
-            if (mySpots.length === 0) {
+            const isAdmin = isCurrentUserAdmin();
+            if (tabLabel) tabLabel.textContent = isAdmin ? 'Wszystkie miejsca' : 'Moje miejsce';
+            if (incomingHeading) {
+                incomingHeading.textContent = isAdmin
+                    ? 'Wszystkie rezerwacje w bazie (Administrator)'
+                    : 'Rezerwacje na Twoje miejsca (Dane kontaktowe sąsiadów)';
+            }
+
+            const targetSpots = isAdmin ? state.spots : state.spots.filter(s => s.owner_id === currentUser.id);
+            const visibleMessages = getVisibleMessagesForCurrentUser();
+
+            if (targetSpots.length === 0) {
                 spotsContainer.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center border border-slate-200"><p class="font-bold text-slate-700 text-sm">Nie dodałeś jeszcze własnego miejsca postojowego</p></div>`;
             } else {
-                spotsContainer.innerHTML = mySpots.map(spot => {
+                spotsContainer.innerHTML = targetSpots.map(spot => {
                     const bld = state.buildings.find(b => b.id === spot.building_id);
                     const spotAvails = state.availabilities.filter(a => a.spot_id === spot.id).sort((a, b) => new Date(a.start_time) - new Date(b.start_time));
-                    const msgCount = state.messages.filter(m => m.spot_id === spot.id).length;
+                    const msgCount = visibleMessages.filter(m => m.spot_id === spot.id).length;
                     const unreadCount = getUnreadCountForSpot(spot.id);
 
                     const availsHtml = spotAvails.length === 0
@@ -2704,9 +2837,10 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                         <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
                                 <div>
-                                    <div class="flex items-center gap-2">
+                                    <div class="flex flex-wrap items-center gap-2">
                                         <span class="px-2.5 py-1 rounded-lg btn-accent font-extrabold text-xs">${escapeHtml(spot.spot_number)}</span>
                                         <span class="text-xs font-semibold text-slate-500">${bld ? escapeHtml(bld.name) : ''}</span>
+                                        ${isAdmin ? `<span class="text-[11px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-mono">Właściciel: ${escapeHtml(spot.owner_email)}</span>` : ''}
                                     </div>
                                     <p class="text-xs text-slate-600 mt-1">
                                         Lokalizacja: <strong>${escapeHtml(spot.level_desc || 'Brak opisu')}</strong> • Tel: <strong>${escapeHtml(spot.owner_phone)}</strong>
@@ -2738,20 +2872,22 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                 }).join('');
             }
 
-            const mySpotIds = new Set(mySpots.map(s => s.id));
-            const incomingBookings = state.bookings.filter(b => mySpotIds.has(b.spot_id)).sort((a, b) => new Date(b.start_time) - new Date(a.start_time));
+            const targetSpotIds = new Set(targetSpots.map(s => s.id));
+            const incomingBookings = state.bookings.filter(b => targetSpotIds.has(b.spot_id)).sort((a, b) => new Date(b.start_time) - new Date(a.start_time));
 
             if (incomingBookings.length === 0) {
-                incomingContainer.innerHTML = '<p class="text-xs text-slate-400">Nikt jeszcze nie zarezerwował Twojego miejsca.</p>';
+                incomingContainer.innerHTML = '<p class="text-xs text-slate-400">Brak rezerwacji do wyświetlenia.</p>';
             } else {
                 incomingContainer.innerHTML = incomingBookings.map(bk => {
-                    const spot = mySpots.find(s => s.id === bk.spot_id);
+                    const spot = targetSpots.find(s => s.id === bk.spot_id);
+                    const bld = spot ? state.buildings.find(b => b.id === spot.building_id) : null;
                     const isConfirmed = bk.status === 'confirmed';
                     return `
                         <div class="p-4 rounded-2xl border ${isConfirmed ? 'bg-accent-soft' : 'border-slate-200 bg-slate-50 opacity-75'} flex flex-col md:flex-row md:items-center justify-between gap-4">
                             <div class="space-y-1">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="font-extrabold text-slate-900 text-sm">${spot ? escapeHtml(spot.spot_number) : 'Miejsce'}</span>
+                                    ${bld ? `<span class="text-[11px] bg-white text-slate-600 px-2 py-0.5 rounded border border-slate-200">${escapeHtml(bld.name)}</span>` : ''}
                                     <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${isConfirmed ? 'badge-accent' : 'bg-rose-100 text-rose-800'}">
                                         ${isConfirmed ? 'Aktywna rezerwacja' : 'Anulowana'}
                                     </span>
@@ -2768,7 +2904,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                             </div>
                             ${isConfirmed ? `
                                 <div class="flex flex-wrap items-center gap-2 shrink-0">
-                                    <button onclick="openChatForSpot('${bk.spot_id}')" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-accent font-bold text-xs"><i class="fa-regular fa-comment-dots"></i> Czat</button>
+                                    <button onclick="openChatForSpotAndNeighbor('${bk.spot_id}', '${bk.renter_id}', '${escapeHtml(bk.renter_email)}')" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-accent font-bold text-xs"><i class="fa-regular fa-comment-dots"></i> Czat</button>
                                     <button onclick="openOwnerCancelModal('${bk.id}')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-xs flex items-center gap-1.5"><i class="fa-solid fa-ban"></i><span>Anuluj + wyślij e-mail</span></button>
                                 </div>` : ''}
                         </div>`;
@@ -2819,36 +2955,101 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             openModal('coffee-modal');
         }
 
-        function populateChatSpotSelector() {
-            const sel = document.getElementById('chat-spot-selector');
-            if (!sel) return;
+        // Buduje listę prywatnych wątków (Miejsce + konkretne konto sąsiada)
+        function buildAvailableChatThreads() {
+            if (!currentUser) return [];
+            const threadsMap = new Map();
+            const visibleMsgs = getVisibleMessagesForCurrentUser();
 
-            // Pokaż wszystkie miejsca z aktywnego bloku ORAZ wszystkie własne miejsca użytkownika
-            const combinedSpots = [];
-            const seenIds = new Set();
-
-            state.spots.forEach(s => {
-                if ((s.building_id === activeBuildingId || s.owner_id === currentUser.id) && !seenIds.has(s.id)) {
-                    seenIds.add(s.id);
-                    combinedSpots.push(s);
+            // 1. Wątki z istniejących wiadomości
+            visibleMsgs.forEach(m => {
+                const spot = state.spots.find(s => s.id === m.spot_id);
+                if (!spot) return;
+                const neighborId = m.neighbor_id || m.sender_id;
+                const key = makeThreadKey(spot.id, neighborId);
+                if (!threadsMap.has(key)) {
+                    let neighborEmail = '';
+                    if (neighborId === currentUser.id) {
+                        neighborEmail = currentUser.email;
+                    } else {
+                        const neighborMsg = visibleMsgs.find(x => x.spot_id === spot.id && (x.neighbor_id || x.sender_id) === neighborId && x.sender_id === neighborId);
+                        const neighborBk = state.bookings.find(b => b.spot_id === spot.id && b.renter_id === neighborId);
+                        neighborEmail = neighborMsg ? neighborMsg.sender_email : (neighborBk ? neighborBk.renter_email : 'Sąsiad');
+                    }
+                    threadsMap.set(key, {
+                        key,
+                        spotId: spot.id,
+                        neighborId,
+                        spotNumber: spot.spot_number,
+                        isOwnSpot: spot.owner_id === currentUser.id,
+                        ownerEmail: spot.owner_email,
+                        neighborEmail
+                    });
                 }
             });
 
-            if (combinedSpots.length === 0) {
-                sel.innerHTML = '<option value="">Brak miejsc w wybranym bloku</option>';
+            // 2. Wątki z rezerwacji na moje miejsca (żeby właściciel mógł pierwszy napisać do rezerwującego)
+            state.bookings.forEach(bk => {
+                const spot = state.spots.find(s => s.id === bk.spot_id);
+                if (!spot) return;
+                if (spot.owner_id === currentUser.id) {
+                    const key = makeThreadKey(spot.id, bk.renter_id);
+                    if (!threadsMap.has(key)) {
+                        threadsMap.set(key, {
+                            key,
+                            spotId: spot.id,
+                            neighborId: bk.renter_id,
+                            spotNumber: spot.spot_number,
+                            isOwnSpot: true,
+                            ownerEmail: spot.owner_email,
+                            neighborEmail: bk.renter_email
+                        });
+                    }
+                }
+            });
+
+            // 3. Miejsca sąsiadów w aktywnym bloku (wątek przypisany do mojego konta jako sąsiada)
+            state.spots.forEach(spot => {
+                if (spot.owner_id !== currentUser.id && (spot.building_id === activeBuildingId || state.bookings.some(b => b.spot_id === spot.id && b.renter_id === currentUser.id))) {
+                    const key = makeThreadKey(spot.id, currentUser.id);
+                    if (!threadsMap.has(key)) {
+                        threadsMap.set(key, {
+                            key,
+                            spotId: spot.id,
+                            neighborId: currentUser.id,
+                            spotNumber: spot.spot_number,
+                            isOwnSpot: false,
+                            ownerEmail: spot.owner_email,
+                            neighborEmail: currentUser.email
+                        });
+                    }
+                }
+            });
+
+            return Array.from(threadsMap.values());
+        }
+
+        function populateChatThreadSelector(preferredKey = null) {
+            const sel = document.getElementById('chat-thread-selector');
+            if (!sel) return;
+
+            const threads = buildAvailableChatThreads();
+            if (threads.length === 0) {
+                sel.innerHTML = '<option value="">Brak dostępnych rozmów w tym bloku</option>';
                 return;
             }
 
-            const prev = sel.value;
-            sel.innerHTML = combinedSpots.map(s => {
-                const isOwn = s.owner_id === currentUser.id;
-                const unread = getUnreadCountForSpot(s.id);
-                const roleLabel = isOwn ? 'Twoje miejsce' : `Właściciel: ${s.owner_email}`;
+            const prev = preferredKey || sel.value;
+            sel.innerHTML = threads.map(t => {
+                const unread = getUnreadCountForThread(t.key);
                 const unreadTag = unread > 0 ? ` [${unread} nowe!]` : '';
-                return `<option value="${s.id}">${escapeHtml(s.spot_number)} (${escapeHtml(roleLabel)})${unreadTag}</option>`;
+                const label = t.isOwnSpot
+                    ? `${t.spotNumber} ↔ Sąsiad: ${t.neighborEmail}${unreadTag}`
+                    : `${t.spotNumber} ↔ Właściciel: ${t.ownerEmail}${unreadTag}`;
+                return `<option value="${t.key}">${escapeHtml(label)}</option>`;
             }).join('');
 
-            if (prev && combinedSpots.some(s => s.id === prev)) {
+            if (prev && threads.some(t => t.key === prev)) {
                 sel.value = prev;
             }
         }
@@ -2857,10 +3058,10 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             if (!isDemoMode && supabaseClient) {
                 await syncMessagesOnly();
             }
-            populateChatSpotSelector();
-            const sel = document.getElementById('chat-spot-selector');
+            populateChatThreadSelector();
+            const sel = document.getElementById('chat-thread-selector');
             if (sel && sel.value) {
-                markSpotMessagesAsRead(sel.value);
+                markThreadMessagesAsRead(sel.value);
             }
             renderChatMessages();
             openModal('chat-drawer');
@@ -2874,20 +3075,44 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             if (!isDemoMode && supabaseClient) {
                 await syncMessagesOnly();
             }
-            populateChatSpotSelector();
-            const sel = document.getElementById('chat-spot-selector');
-            if (sel) {
-                sel.value = spotId;
+            const spot = state.spots.find(s => s.id === spotId);
+            if (!spot) return;
+
+            let targetKey = '';
+            if (spot.owner_id === currentUser.id) {
+                // Jeśli otwieram czat dla własnego miejsca, wybierz pierwszy wątek z sąsiadem
+                const threads = buildAvailableChatThreads().filter(t => t.spotId === spotId);
+                targetKey = threads.length > 0 ? threads[0].key : '';
+            } else {
+                // Jestem sąsiadem piszącym do właściciela tego miejsca -> wątek przypisany do mojego konta
+                targetKey = makeThreadKey(spotId, currentUser.id);
             }
-            markSpotMessagesAsRead(spotId);
+
+            populateChatThreadSelector(targetKey);
+            const sel = document.getElementById('chat-thread-selector');
+            if (sel && targetKey) sel.value = targetKey;
+            if (sel && sel.value) markThreadMessagesAsRead(sel.value);
             renderChatMessages();
             openModal('chat-drawer');
         }
 
-        function onChatSpotSelected() {
-            const sel = document.getElementById('chat-spot-selector');
+        async function openChatForSpotAndNeighbor(spotId, neighborId, neighborEmail) {
+            if (!isDemoMode && supabaseClient) {
+                await syncMessagesOnly();
+            }
+            const targetKey = makeThreadKey(spotId, neighborId);
+            populateChatThreadSelector(targetKey);
+            const sel = document.getElementById('chat-thread-selector');
+            if (sel) sel.value = targetKey;
+            markThreadMessagesAsRead(targetKey);
+            renderChatMessages();
+            openModal('chat-drawer');
+        }
+
+        function onChatThreadSelected() {
+            const sel = document.getElementById('chat-thread-selector');
             if (sel && sel.value) {
-                markSpotMessagesAsRead(sel.value);
+                markThreadMessagesAsRead(sel.value);
             }
             renderChatMessages();
         }
@@ -2896,9 +3121,9 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             if (!isDemoMode && supabaseClient) {
                 await syncMessagesOnly();
             }
-            const sel = document.getElementById('chat-spot-selector');
+            const sel = document.getElementById('chat-thread-selector');
             if (sel && sel.value) {
-                markSpotMessagesAsRead(sel.value);
+                markThreadMessagesAsRead(sel.value);
             }
             renderChatMessages();
             showToast('Odświeżono wiadomości.', 'info');
@@ -2906,15 +3131,19 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
 
         function renderChatMessages() {
             const feed = document.getElementById('chat-messages-feed');
-            const spotId = document.getElementById('chat-spot-selector').value;
+            const threadKey = document.getElementById('chat-thread-selector').value;
             if (!feed) return;
-            if (!spotId) {
-                feed.innerHTML = '<p class="text-xs text-slate-400 text-center py-8">Wybierz miejsce postojowe powyżej, aby napisać wiadomość.</p>';
+            if (!threadKey) {
+                feed.innerHTML = '<p class="text-xs text-slate-400 text-center py-8">Wybierz wątek powyżej lub kliknij „Czat” przy wybranym miejscu na osi czasu.</p>';
                 return;
             }
-            const thread = state.messages.filter(m => m.spot_id === spotId).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+            const { spotId, neighborId } = parseThreadKey(threadKey);
+            const thread = getVisibleMessagesForCurrentUser()
+                .filter(m => m.spot_id === spotId && (m.neighbor_id || m.sender_id) === neighborId)
+                .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+
             if (thread.length === 0) {
-                feed.innerHTML = '<p class="text-xs text-slate-400 text-center py-8">Brak wiadomości dla tego miejsca. Napisz pierwszą wiadomość!</p>';
+                feed.innerHTML = '<p class="text-xs text-slate-400 text-center py-8">To jest prywatna rozmowa przypisana wyłącznie do Twojego konta i tego miejsca. Napisz pierwszą wiadomość!</p>';
                 return;
             }
             feed.innerHTML = thread.map(m => {
@@ -2932,12 +3161,22 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
 
         async function sendChatMessage(e) {
             e.preventDefault();
-            const spotId = document.getElementById('chat-spot-selector').value;
+            const threadKey = document.getElementById('chat-thread-selector').value;
             const input = document.getElementById('chat-input-text');
             const content = input.value.trim();
-            if (!spotId || !content) return;
+            if (!threadKey || !content) return;
 
-            const newMsg = { spot_id: spotId, sender_id: currentUser.id, sender_email: currentUser.email, content, created_at: new Date().toISOString() };
+            const { spotId, neighborId } = parseThreadKey(threadKey);
+            if (!spotId || !neighborId) return;
+
+            const newMsg = {
+                spot_id: spotId,
+                neighbor_id: neighborId,
+                sender_id: currentUser.id,
+                sender_email: currentUser.email,
+                content,
+                created_at: new Date().toISOString()
+            };
 
             if (isDemoMode) {
                 newMsg.id = 'msg-' + Date.now();
@@ -2946,7 +3185,13 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             } else if (supabaseClient) {
                 const { data, error } = await supabaseClient
                     .from('messages')
-                    .insert([{ spot_id: spotId, sender_id: currentUser.id, sender_email: currentUser.email, content }])
+                    .insert([{
+                        spot_id: spotId,
+                        neighbor_id: neighborId,
+                        sender_id: currentUser.id,
+                        sender_email: currentUser.email,
+                        content
+                    }])
                     .select()
                     .single();
                 if (error) {
@@ -2957,12 +3202,11 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             }
 
             input.value = '';
-            markSpotMessagesAsRead(spotId);
+            markThreadMessagesAsRead(threadKey);
             renderChatMessages();
             renderOwnerPanel();
         }
 
-        // Changelog (3 ostatnie + "Pokaż więcej")
         function openChangelogModal() {
             visibleChangelogCount = 3;
             renderChangelogModal();
@@ -3083,12 +3327,3 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
     </script>
 </body>
 </html>
-```
-
-> **Ważne dla działania czatu u właściciela w Supabase:** Uruchom w **Supabase → SQL Editor** poniższe 3 linijki (czysty SQL), aby upewnić się, że polityka RLS dla tabeli `messages` pozwala właścicielowi i sąsiadom swobodnie wysyłać oraz odbierać wiadomości:
-> 
-> ```sql
-> DROP POLICY IF EXISTS "Read and send messages in joined buildings" ON messages;
-> CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL TO authenticated
->   USING (EXISTS (SELECT 1 FROM parking_spots ps WHERE ps.id = messages.spot_id AND (ps.owner_id = auth.uid() OR EXISTS (SELECT 1 FROM building_members bm WHERE bm.building_id = ps.building_id AND bm.user_id = auth.uid()))))
->   WITH CHECK (auth.uid() = sender_id);
