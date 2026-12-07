@@ -12,7 +12,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="ParkujU Sąsiada">
-    <meta name="theme-color" content="#0f172a">
+    <meta id="meta-theme-color" name="theme-color" content="#0f172a">
     <meta name="description" content="Sąsiedzkie współdzielenie miejsc postojowych w bloku. Zarezerwuj wolne miejsce lub udostępnij swoje.">
     
     <!-- Dynamic Manifest & Apple Touch Icon placeholders -->
@@ -33,16 +33,6 @@
                 extend: {
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#eef2ff',
-                            100: '#e0e7ff',
-                            500: '#6366f1',
-                            600: '#4f46e5',
-                            700: '#4338ca',
-                            900: '#312e81',
-                        }
                     }
                 }
             }
@@ -53,12 +43,100 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
+        :root {
+            --accent-50: #eef2ff;
+            --accent-100: #e0e7ff;
+            --accent-200: #c7d2fe;
+            --accent-500: #6366f1;
+            --accent-600: #4f46e5;
+            --accent-700: #4338ca;
+            --accent-800: #3730a3;
+            --header-bg: #0f172a;
+            --header-border: #1e293b;
+        }
+
+        body[data-theme="emerald"] {
+            --accent-50: #ecfdf5;
+            --accent-100: #d1fae5;
+            --accent-200: #a7f3d0;
+            --accent-500: #10b981;
+            --accent-600: #059669;
+            --accent-700: #047857;
+            --accent-800: #065f46;
+            --header-bg: #064e3b;
+            --header-border: #065f46;
+        }
+
+        body[data-theme="amber"] {
+            --accent-50: #fffbeb;
+            --accent-100: #fef3c7;
+            --accent-200: #fde68a;
+            --accent-500: #f59e0b;
+            --accent-600: #d97706;
+            --accent-700: #b45309;
+            --accent-800: #92400e;
+            --header-bg: #451a03;
+            --header-border: #78350f;
+        }
+
+        body[data-theme="ocean"] {
+            --accent-50: #f0f9ff;
+            --accent-100: #e0f2fe;
+            --accent-200: #bae6fd;
+            --accent-500: #0ea5e9;
+            --accent-600: #0284c7;
+            --accent-700: #0369a1;
+            --accent-800: #075985;
+            --header-bg: #0c4a6e;
+            --header-border: #075985;
+        }
+
+        body[data-theme="rose"] {
+            --accent-50: #fff1f2;
+            --accent-100: #ffe4e6;
+            --accent-200: #fecdd3;
+            --accent-500: #f43f5e;
+            --accent-600: #e11d48;
+            --accent-700: #be123c;
+            --accent-800: #9f1239;
+            --header-bg: #4c0519;
+            --header-border: #881337;
+        }
+
         body {
             font-family: 'Inter', sans-serif;
             padding-top: env(safe-area-inset-top);
             padding-bottom: env(safe-area-inset-bottom);
             -webkit-tap-highlight-color: transparent;
         }
+
+        .app-header {
+            background-color: var(--header-bg);
+            border-bottom: 1px solid var(--header-border);
+            transition: background-color 0.25s ease;
+        }
+
+        .btn-accent {
+            background-color: var(--accent-600);
+            color: #ffffff;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+        .btn-accent:hover {
+            background-color: var(--accent-700);
+        }
+
+        .text-accent {
+            color: var(--accent-600);
+        }
+        .bg-accent-soft {
+            background-color: var(--accent-50);
+            border-color: var(--accent-200);
+        }
+        .badge-accent {
+            background-color: var(--accent-100);
+            color: var(--accent-800);
+        }
+
         .timeline-scroll::-webkit-scrollbar {
             height: 8px;
         }
@@ -74,7 +152,7 @@
             background: #94a3b8;
         }
         @keyframes pulse-ring {
-            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.7); }
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.55); }
             70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(79, 70, 229, 0); }
             100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
         }
@@ -83,46 +161,55 @@
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+<body data-theme="indigo" class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
 
-    <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <!-- Toast Notification Container (z-[60] aby był zawsze nad oknami modalnymi) -->
+    <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-[60] flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- Top Navigation Bar -->
-    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+    <header class="app-header text-white sticky top-0 z-30 shadow-md">
         <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-inner shrink-0" title="ParkujU Sąsiada">
+                <div class="w-10 h-10 rounded-xl btn-accent flex items-center justify-center text-white shadow-inner shrink-0" title="ParkujU Sąsiada">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="w-7 h-7">
                         <rect x="38" y="4" width="22" height="22" rx="5" fill="#10b981" stroke="#ffffff" stroke-width="2.5"/>
                         <text x="49" y="19.5" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-weight="900" font-size="14">P</text>
                         <path d="M12 36 L17 24 C18.5 21 21 20 24 20 L35 20 C37.5 20 39.5 21 41 23.5 L45 31 L52 33 C54.5 33.8 56 36 56 38.5 L56 45 C56 46.7 54.7 48 53 48 L49 48 C49 44.1 45.9 41 42 41 C38.1 41 35 44.1 35 48 L25 48 C25 44.1 21.9 41 18 41 C14.1 41 11 44.1 11 48 L9 48 C7.3 48 6 46.7 6 45 L6 40 C6 37.8 7.8 36 10 36 Z" fill="#ffffff"/>
-                        <path d="M19.5 24 L27 24 L27 32 L16 32 Z" fill="#4f46e5"/>
-                        <path d="M30 24 L36.5 24 L40.5 32 L30 32 Z" fill="#4f46e5"/>
-                        <circle cx="18" cy="48" r="5.2" fill="#ffffff" stroke="#312e81" stroke-width="2.2"/>
-                        <circle cx="42" cy="48" r="5.2" fill="#ffffff" stroke="#312e81" stroke-width="2.2"/>
+                        <path d="M19.5 24 L27 24 L27 32 L16 32 Z" fill="#1e293b"/>
+                        <path d="M30 24 L36.5 24 L40.5 32 L30 32 Z" fill="#1e293b"/>
+                        <circle cx="18" cy="48" r="5.2" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+                        <circle cx="42" cy="48" r="5.2" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
                     </svg>
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">ParkujU Sąsiada</h1>
-                        <button onclick="openModal('changelog-modal')" class="text-[11px] font-semibold bg-indigo-500/30 hover:bg-indigo-500/50 text-indigo-200 border border-indigo-400/30 px-2 py-0.5 rounded-full transition cursor-pointer" title="Zobacz co nowego">
-                            v1.3.5
+                        <button onclick="openModal('changelog-modal')" class="text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 px-2 py-0.5 rounded-full transition cursor-pointer" title="Zobacz co nowego">
+                            v1.4.0
                         </button>
                     </div>
-                    <p id="header-mode-badge" class="text-[11px] text-slate-400">Ładowanie...</p>
+                    <p id="header-mode-badge" class="text-[11px] text-slate-300">Łączenie z bazą...</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2">
-                <button onclick="openModal('supabase-config-modal')" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition text-sm flex items-center gap-1.5" title="Konfiguracja bazy Supabase i SQL">
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <!-- Theme Color Picker -->
+                <div class="flex items-center gap-1 bg-white/10 px-2 py-1.5 rounded-xl border border-white/15" title="Zmień kolorystykę aplikacji">
+                    <button onclick="setAppTheme('indigo')" class="w-4 h-4 rounded-full bg-indigo-500 border border-white/80 hover:scale-110 transition" title="Indygo"></button>
+                    <button onclick="setAppTheme('emerald')" class="w-4 h-4 rounded-full bg-emerald-500 border border-white/80 hover:scale-110 transition" title="Szmaragd"></button>
+                    <button onclick="setAppTheme('ocean')" class="w-4 h-4 rounded-full bg-sky-500 border border-white/80 hover:scale-110 transition" title="Błękit"></button>
+                    <button onclick="setAppTheme('amber')" class="w-4 h-4 rounded-full bg-amber-500 border border-white/80 hover:scale-110 transition" title="Bursztyn"></button>
+                    <button onclick="setAppTheme('rose')" class="w-4 h-4 rounded-full bg-rose-500 border border-white/80 hover:scale-110 transition" title="Koral"></button>
+                </div>
+
+                <button onclick="openModal('supabase-config-modal')" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white transition text-sm flex items-center gap-1.5" title="Baza Supabase i skrypt SQL">
                     <i class="fa-solid fa-database text-emerald-400"></i>
                     <span class="hidden md:inline">Baza / SQL</span>
                 </button>
-                <button onclick="openModal('ios-install-modal')" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition text-sm" title="Dodaj na ekran główny iPhone / Android">
+                <button onclick="openModal('ios-install-modal')" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white transition text-sm" title="Dodaj na ekran główny iPhone / Android">
                     <i class="fa-solid fa-mobile-screen-button"></i>
                 </button>
-                <button id="logout-btn" onclick="handleLogout()" class="hidden p-2.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 transition text-sm flex items-center gap-1.5" title="Wyloguj się">
+                <button id="logout-btn" onclick="handleLogout()" class="hidden p-2.5 rounded-xl bg-rose-600/30 hover:bg-rose-600/50 text-rose-200 transition text-sm flex items-center gap-1.5" title="Wyloguj się">
                     <i class="fa-solid fa-right-from-bracket"></i>
                     <span class="hidden sm:inline">Wyloguj</span>
                 </button>
@@ -134,26 +221,33 @@
     <main id="auth-screen" class="flex-1 flex items-center justify-center p-4">
         <div class="max-w-md w-full bg-white rounded-3xl shadow-xl border border-slate-200/80 p-6 sm:p-8">
             <div class="text-center mb-6">
-                <div class="w-16 h-16 rounded-2xl bg-indigo-600 text-white flex items-center justify-center mx-auto mb-4 shadow-md">
+                <div class="w-16 h-16 rounded-2xl btn-accent text-white flex items-center justify-center mx-auto mb-4 shadow-md">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="w-11 h-11">
                         <rect x="38" y="4" width="22" height="22" rx="5" fill="#10b981" stroke="#ffffff" stroke-width="2.5"/>
                         <text x="49" y="19.5" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-weight="900" font-size="14">P</text>
                         <path d="M12 36 L17 24 C18.5 21 21 20 24 20 L35 20 C37.5 20 39.5 21 41 23.5 L45 31 L52 33 C54.5 33.8 56 36 56 38.5 L56 45 C56 46.7 54.7 48 53 48 L49 48 C49 44.1 45.9 41 42 41 C38.1 41 35 44.1 35 48 L25 48 C25 44.1 21.9 41 18 41 C14.1 41 11 44.1 11 48 L9 48 C7.3 48 6 46.7 6 45 L6 40 C6 37.8 7.8 36 10 36 Z" fill="#ffffff"/>
-                        <path d="M19.5 24 L27 24 L27 32 L16 32 Z" fill="#4f46e5"/>
-                        <path d="M30 24 L36.5 24 L40.5 32 L30 32 Z" fill="#4f46e5"/>
-                        <circle cx="18" cy="48" r="5.2" fill="#ffffff" stroke="#312e81" stroke-width="2.2"/>
-                        <circle cx="42" cy="48" r="5.2" fill="#ffffff" stroke="#312e81" stroke-width="2.2"/>
+                        <path d="M19.5 24 L27 24 L27 32 L16 32 Z" fill="#1e293b"/>
+                        <path d="M30 24 L36.5 24 L40.5 32 L30 32 Z" fill="#1e293b"/>
+                        <circle cx="18" cy="48" r="5.2" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+                        <circle cx="42" cy="48" r="5.2" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
                     </svg>
                 </div>
-                <h2 class="text-2xl font-extrabold text-slate-900">Witaj w ParkujU Sąsiada</h2>
-                <p class="text-sm text-slate-500 mt-1">Prywatne współdzielenie miejsc postojowych tylko dla mieszkańców Twojego bloku.</p>
+
+                <!-- Dynamic Welcome Heading -->
+                <h2 id="auth-welcome-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug">
+                    Zaloguj się, żeby założyć blok
+                </h2>
+                <p id="auth-welcome-subtitle" class="text-sm text-slate-500 mt-1.5">
+                    Prywatne współdzielenie miejsc postojowych tylko dla mieszkańców Twojego bloku.
+                </p>
             </div>
 
-            <div id="auth-invite-banner" class="hidden mb-5 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm flex items-start gap-3">
-                <i class="fa-solid fa-key text-emerald-600 mt-0.5"></i>
+            <!-- Dedicated Building Link Banner -->
+            <div id="auth-invite-banner" class="hidden mb-5 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-sm flex items-start gap-3">
+                <i class="fa-solid fa-building-circle-check text-emerald-600 text-lg mt-0.5"></i>
                 <div>
-                    <p class="font-semibold">Wykryto zaproszenie do bloku!</p>
-                    <p class="text-xs text-emerald-700 mt-0.5">Kod dostępu: <span id="auth-invite-code-display" class="font-mono font-bold"></span>. Zaloguj się, aby odblokować miejsca w tym budynku.</p>
+                    <p id="auth-invite-headline" class="font-extrabold text-emerald-900">Witamy, logujesz się do bloku!</p>
+                    <p class="text-xs text-emerald-700 mt-0.5">Kod dostępu: <span id="auth-invite-code-display" class="font-mono font-bold bg-white px-1.5 py-0.5 rounded border border-emerald-200"></span>. Po wpisaniu kodu z e-maila od razu zobaczysz miejsca sąsiadów.</p>
                 </div>
             </div>
 
@@ -162,14 +256,14 @@
                     <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Twój adres e-mail</label>
                     <input type="email" id="login-email" placeholder="jan.kowalski@przyklad.pl" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition text-base">
                 </div>
-                <button onclick="sendOtpCode()" id="btn-send-otp" class="w-full py-3.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-md shadow-indigo-600/20 transition flex items-center justify-center gap-2">
+                <button onclick="sendOtpCode()" id="btn-send-otp" class="w-full py-3.5 px-4 rounded-xl btn-accent font-semibold shadow-md transition flex items-center justify-center gap-2">
                     <i class="fa-solid fa-paper-plane"></i>
                     <span>Wyślij jednorazowy kod na e-mail</span>
                 </button>
             </div>
 
             <div id="otp-step-code" class="hidden space-y-4">
-                <div class="p-3 rounded-xl bg-indigo-50 text-indigo-800 text-xs">
+                <div class="p-3 rounded-xl bg-accent-soft text-slate-800 border text-xs">
                     Wysłaliśmy 6-cyfrowy kod autoryzacyjny na adres <strong id="sent-email-label"></strong>. Sprawdź skrzynkę (oraz folder Spam).
                 </div>
                 <div>
@@ -187,16 +281,13 @@
 
             <div class="relative my-6">
                 <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
-                <div class="relative flex justify-center text-xs uppercase"><span class="bg-white px-3 text-slate-400 font-medium">lub przetestuj od razu</span></div>
+                <div class="relative flex justify-center text-xs uppercase"><span class="bg-white px-3 text-slate-400 font-medium">lub przetestuj lokalnie</span></div>
             </div>
 
             <button onclick="enterDemoMode()" class="w-full py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold border border-slate-300 transition flex items-center justify-center gap-2">
                 <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i>
-                <span>Uruchom Tryb Demo (bez konfiguracji)</span>
+                <span>Uruchom Tryb Demo (bez logowania)</span>
             </button>
-            <p class="text-[11px] text-slate-400 text-center mt-3">
-                Aby połączyć własną bazę Supabase, kliknij ikonę <i class="fa-solid fa-database text-emerald-500"></i> w prawym górnym rogu.
-            </p>
         </div>
     </main>
 
@@ -205,22 +296,22 @@
         <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
                 <div class="flex items-center gap-2 text-slate-700 font-semibold text-sm shrink-0">
-                    <i class="fa-solid fa-building text-indigo-600 text-lg"></i>
+                    <i class="fa-solid fa-building text-accent text-lg"></i>
                     <span>Twój Blok:</span>
                 </div>
-                <select id="building-selector" onchange="onBuildingChange()" class="w-full sm:w-auto min-w-[240px] px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-semibold text-slate-800 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"></select>
+                <select id="building-selector" onchange="onBuildingChange()" class="w-full sm:w-auto min-w-[240px] px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-semibold text-slate-800 text-sm outline-none"></select>
                 <button onclick="openModal('join-building-modal')" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition flex items-center justify-center gap-1.5 shrink-0">
-                    <i class="fa-solid fa-key text-indigo-600"></i>
+                    <i class="fa-solid fa-key text-accent"></i>
                     <span>Dołącz kodem</span>
                 </button>
             </div>
 
-            <div id="building-share-box" class="hidden flex flex-wrap items-center gap-2 bg-indigo-50/70 border border-indigo-100 px-3.5 py-2 rounded-xl">
+            <div id="building-share-box" class="hidden flex flex-wrap items-center gap-2 bg-accent-soft border px-3.5 py-2 rounded-xl">
                 <div class="text-xs">
-                    <span class="text-slate-500">Kod bloku:</span>
-                    <strong id="active-building-code" class="font-mono text-indigo-700 bg-white px-1.5 py-0.5 rounded border border-indigo-200 ml-1">---</strong>
+                    <span class="text-slate-600">Kod bloku:</span>
+                    <strong id="active-building-code" class="font-mono text-accent bg-white px-1.5 py-0.5 rounded border border-slate-200 ml-1">---</strong>
                 </div>
-                <button onclick="copyBuildingInviteLink()" class="ml-auto sm:ml-2 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                <button onclick="copyBuildingInviteLink()" class="ml-auto sm:ml-2 px-3 py-1.5 rounded-lg btn-accent text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
                     <i class="fa-solid fa-link"></i>
                     <span>Kopiuj link dla sąsiadów</span>
                 </button>
@@ -228,14 +319,14 @@
         </section>
 
         <nav class="grid grid-cols-3 gap-2 bg-slate-200/70 p-1.5 rounded-2xl">
-            <button onclick="switchTab('timeline')" id="tab-btn-timeline" class="tab-btn py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 bg-white text-indigo-600 shadow-sm">
+            <button onclick="switchTab('timeline')" id="tab-btn-timeline" class="tab-btn py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 bg-white text-accent shadow-sm">
                 <i class="fa-solid fa-timeline"></i>
                 <span>Oś czasu (Rezerwuj)</span>
             </button>
             <button onclick="switchTab('my-bookings')" id="tab-btn-my-bookings" class="tab-btn py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900">
                 <i class="fa-solid fa-calendar-check"></i>
                 <span>Moje rezerwacje</span>
-                <span id="badge-my-bookings" class="hidden bg-indigo-600 text-white text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+                <span id="badge-my-bookings" class="hidden btn-accent text-[10px] px-1.5 py-0.5 rounded-full">0</span>
             </button>
             <button onclick="switchTab('my-spots')" id="tab-btn-my-spots" class="tab-btn py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900">
                 <i class="fa-solid fa-warehouse"></i>
@@ -250,15 +341,15 @@
                     <button onclick="shiftTimelineDays(-1)" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="Poprzedni dzień">
                         <i class="fa-solid fa-chevron-left"></i>
                     </button>
-                    <div class="relative flex items-center gap-2 bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 cursor-pointer hover:border-indigo-400 transition">
-                        <i class="fa-regular fa-calendar text-indigo-600"></i>
+                    <div class="relative flex items-center gap-2 bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 cursor-pointer hover:border-slate-400 transition">
+                        <i class="fa-regular fa-calendar text-accent"></i>
                         <span id="timeline-start-date-display" class="text-sm font-semibold text-slate-800 select-none">--.--.----</span>
                         <input type="date" id="timeline-start-date" onchange="onTimelineDateChange()" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer">
                     </div>
                     <button onclick="shiftTimelineDays(1)" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="Następny dzień">
                         <i class="fa-solid fa-chevron-right"></i>
                     </button>
-                    <button onclick="resetTimelineToToday()" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">
+                    <button onclick="resetTimelineToToday()" class="px-3 py-2 rounded-xl badge-accent text-xs font-bold transition">
                         Dzisiaj
                     </button>
                     <select id="timeline-days-range" onchange="renderTimeline()" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold outline-none">
@@ -316,8 +407,8 @@
         <!-- TAB 3: MY SPOTS -->
         <section id="tab-my-spots" class="hidden space-y-5">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <button onclick="openModal('add-building-modal')" class="p-4 rounded-2xl bg-white hover:bg-indigo-50/50 border-2 border-dashed border-indigo-300 text-left transition flex items-center gap-3.5 group">
-                    <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-xl group-hover:scale-105 transition">
+                <button onclick="openAddBuildingModal()" class="p-4 rounded-2xl bg-white hover:bg-slate-50 border-2 border-dashed border-slate-300 text-left transition flex items-center gap-3.5 group">
+                    <div class="w-12 h-12 rounded-xl badge-accent flex items-center justify-center text-xl group-hover:scale-105 transition">
                         <i class="fa-solid fa-building-circle-check"></i>
                     </div>
                     <div>
@@ -341,7 +432,7 @@
 
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
                 <h3 class="text-lg font-extrabold text-slate-900 mb-1 flex items-center gap-2">
-                    <i class="fa-solid fa-users-viewfinder text-indigo-600"></i>
+                    <i class="fa-solid fa-users-viewfinder text-accent"></i>
                     <span>Rezerwacje na Twoje miejsca (Dane kontaktowe sąsiadów)</span>
                 </h3>
                 <p class="text-xs text-slate-500 mb-4">W razie pilnej potrzeby przestawienia auta masz tu bezpośredni telefon oraz e-mail rezerwującego. Możesz też anulować rezerwację z powiadomieniem e-mail.</p>
@@ -351,7 +442,7 @@
     </div>
 
     <!-- FLOATING CHAT BUBBLE -->
-    <button id="floating-chat-btn" onclick="openChatDrawer()" class="hidden fixed bottom-5 right-5 z-40 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full px-5 py-3.5 shadow-xl flex items-center gap-2.5 font-bold text-sm transition chat-bubble-pulse">
+    <button id="floating-chat-btn" onclick="openChatDrawer()" class="hidden fixed bottom-5 right-5 z-40 btn-accent rounded-full px-5 py-3.5 shadow-xl flex items-center gap-2.5 font-bold text-sm transition chat-bubble-pulse">
         <i class="fa-solid fa-comments text-lg"></i>
         <span>Napisz do właściciela</span>
         <span id="unread-chat-badge" class="hidden bg-rose-500 text-white text-xs font-extrabold w-5 h-5 rounded-full flex items-center justify-center">!</span>
@@ -404,7 +495,7 @@
                         <i class="fa-solid fa-check"></i>
                         <span>Potwierdź rezerwację miejsca</span>
                     </button>
-                    <button type="button" onclick="openChatFromBookingModal()" class="w-full py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs transition flex items-center justify-center gap-2">
+                    <button type="button" onclick="openChatFromBookingModal()" class="w-full py-2.5 rounded-xl badge-accent font-semibold text-xs transition flex items-center justify-center gap-2">
                         <i class="fa-solid fa-comment-dots"></i>
                         <span>Najpierw zapytaj właściciela na czacie</span>
                     </button>
@@ -413,7 +504,7 @@
         </div>
     </div>
 
-    <!-- 2. ADD BUILDING MODAL -->
+    <!-- 2. ADD BUILDING MODAL (z wykrywaniem duplikatu adresu) -->
     <div id="add-building-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
             <div class="flex items-center justify-between mb-4">
@@ -422,11 +513,34 @@
             </div>
             <form onsubmit="submitAddBuilding(event)" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">Nazwa bloku / adres (np. ul. Słoneczna 14, Klatka A-C)</label>
-                    <input type="text" id="new-building-name" required placeholder="ul. Lipowa 8, Garaż Podziemny" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm">
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Nazwa bloku / adres (np. Zauchy 7, Klatka A-C)</label>
+                    <input type="text" id="new-building-name" oninput="clearDuplicateBuildingWarning()" required placeholder="Zauchy 7" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm">
                 </div>
+
+                <!-- Ostrzeżenie o istniejącym bloku o tym samym adresie -->
+                <div id="duplicate-building-box" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-300 space-y-3">
+                    <div class="flex items-start gap-2.5 text-amber-950">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-600 text-base mt-0.5"></i>
+                        <div class="text-xs leading-relaxed">
+                            <p class="font-extrabold text-sm text-amber-900">Taki blok już istnieje w bazie!</p>
+                            <p class="mt-0.5">Znaleziono blok: <strong id="dup-building-name"></strong> (kod: <span id="dup-building-code" class="font-mono font-bold bg-white px-1.5 py-0.5 rounded border border-amber-200"></span>).</p>
+                            <p class="mt-1 text-amber-800">Aby wszyscy sąsiedzi widzieli te same miejsca w jednym miejscu, dołącz do istniejącego bloku zamiast tworzyć duplikat:</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <button type="button" onclick="joinDetectedDuplicateBuilding()" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-right-to-bracket"></i>
+                            <span>Dołącz do tego bloku</span>
+                        </button>
+                        <button type="button" onclick="copyDetectedDuplicateLink()" class="py-2.5 px-3 rounded-xl bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-xs flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-link"></i>
+                            <span>Kopiuj link</span>
+                        </button>
+                    </div>
+                </div>
+
                 <p class="text-xs text-slate-500">System automatycznie wygeneruje unikalny <strong>kod zaproszenia</strong> oraz prywatny link, dzięki czemu osoby z zewnątrz nie zobaczą dostępnych miejsc w Twoim bloku.</p>
-                <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">Utwórz blok i wygeneruj link</button>
+                <button type="submit" id="btn-create-building" class="w-full py-3 rounded-xl btn-accent font-bold">Utwórz blok i wygeneruj link</button>
             </form>
         </div>
     </div>
@@ -441,9 +555,9 @@
             <form onsubmit="submitJoinBuilding(event)" class="space-y-4">
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">Kod zaproszenia od sąsiada</label>
-                    <input type="text" id="join-building-code-input" required placeholder="np. SLONECZNA-742" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base font-mono uppercase">
+                    <input type="text" id="join-building-code-input" required placeholder="np. ZAUCHY7-742" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base font-mono uppercase">
                 </div>
-                <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">Odblokuj widok bloku</button>
+                <button type="submit" class="w-full py-3 rounded-xl btn-accent font-bold">Odblokuj widok bloku</button>
             </form>
         </div>
     </div>
@@ -485,7 +599,6 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">Link "Postaw kawę" lub nr telefonu na BLIK ☕</label>
                     <input type="text" id="spot-coffee-link" placeholder="https://buycoffee.to/twojnick lub BLIK: 500600700" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
-                    <p class="text-[11px] text-slate-400 mt-1">Sąsiad będzie mógł kliknąć przycisk „Postaw kawę”, aby podziękować za miejsce.</p>
                 </div>
                 <button type="submit" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-md">Zapisz miejsce postojowe</button>
             </form>
@@ -497,7 +610,7 @@
         <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
-                    <i class="fa-solid fa-pen-to-square text-indigo-600"></i>
+                    <i class="fa-solid fa-pen-to-square text-accent"></i>
                     <span>Edytuj miejsce postojowe</span>
                 </h3>
                 <button onclick="closeModal('edit-spot-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
@@ -507,20 +620,20 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Numer / nazwa miejsca *</label>
-                        <input type="text" id="edit-spot-number" required placeholder="np. Miejsce #24" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold">
+                        <input type="text" id="edit-spot-number" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Poziom / strefa</label>
-                        <input type="text" id="edit-spot-level" placeholder="np. Poziom -1, Strefa B" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        <input type="text" id="edit-spot-level" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
                     </div>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">Opis / uwagi dla kierowców</label>
-                    <textarea id="edit-spot-notes" rows="2" placeholder="np. Wjazd pilotem lub przez aplikację osiedlową, miejsce przy słupie." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+                    <textarea id="edit-spot-notes" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">Domyślna stawka / podziękowanie</label>
-                    <input type="text" id="edit-spot-default-price" placeholder="np. Postaw kawę ☕ lub 15 zł / doba" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                    <input type="text" id="edit-spot-default-price" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">Twój telefon kontaktowy *</label>
@@ -528,10 +641,10 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">Link "Postaw kawę" lub BLIK ☕</label>
-                    <input type="text" id="edit-spot-coffee-link" placeholder="https://buycoffee.to/... lub BLIK: 500600700" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                    <input type="text" id="edit-spot-coffee-link" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
                 </div>
 
-                <button type="submit" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-md transition flex items-center justify-center gap-2">
+                <button type="submit" class="w-full py-3.5 rounded-xl btn-accent font-bold shadow-md transition flex items-center justify-center gap-2">
                     <i class="fa-solid fa-floppy-disk"></i>
                     <span>Zapisz zmiany miejsca</span>
                 </button>
@@ -568,7 +681,7 @@
             </div>
             <form onsubmit="submitAddAvailability(event)" class="space-y-4">
                 <input type="hidden" id="avail-spot-id">
-                <div class="p-3 rounded-xl bg-indigo-50 text-indigo-900 text-xs font-semibold">
+                <div class="p-3 rounded-xl bg-accent-soft border text-slate-900 text-xs font-semibold">
                     Miejsce: <span id="avail-spot-label" class="font-extrabold"></span>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -595,7 +708,6 @@
                         </div>
                     </div>
                 </div>
-                <p class="text-[11px] text-slate-400 -mt-2">Wybór co pełną godzinę (np. 08:00, 14:00) – zapisywane w bazie z dokładnością co do minuty.</p>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">Forma udostępnienia</label>
                     <select id="avail-pricing-type" onchange="togglePriceInput()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold">
@@ -618,7 +730,7 @@
         <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
-                    <i class="fa-solid fa-calendar-pen text-indigo-600"></i>
+                    <i class="fa-solid fa-calendar-pen text-accent"></i>
                     <span>Edytuj okres dostępności</span>
                 </h3>
                 <button onclick="closeModal('edit-availability-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
@@ -626,7 +738,7 @@
             <form onsubmit="submitEditAvailability(event)" class="space-y-4">
                 <input type="hidden" id="edit-avail-id">
                 <input type="hidden" id="edit-avail-spot-id">
-                <div class="p-3 rounded-xl bg-indigo-50 text-indigo-900 text-xs font-semibold">
+                <div class="p-3 rounded-xl bg-accent-soft border text-slate-900 text-xs font-semibold">
                     Edytujesz grafik dla: <span id="edit-avail-spot-label" class="font-extrabold"></span>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -665,7 +777,7 @@
                     <label class="block text-xs font-bold text-slate-600 mb-1">Cena / opis stawki</label>
                     <input type="text" id="edit-avail-price-text" placeholder="15 zł / doba" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
                 </div>
-                <button type="submit" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-md flex items-center justify-center gap-2">
+                <button type="submit" class="w-full py-3.5 rounded-xl btn-accent font-bold shadow-md flex items-center justify-center gap-2">
                     <i class="fa-solid fa-check"></i>
                     <span>Zapisz zmiany terminu</span>
                 </button>
@@ -711,12 +823,12 @@
     <!-- 8. CHAT DRAWER -->
     <div id="chat-drawer" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex justify-end">
         <div class="bg-white w-full max-w-md h-full flex flex-col shadow-2xl">
-            <div class="p-4 bg-indigo-600 text-white flex items-center justify-between">
+            <div class="p-4 btn-accent flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
                     <i class="fa-solid fa-comments text-xl"></i>
                     <div>
                         <h3 class="font-bold text-base">Czat z sąsiadem / właścicielem</h3>
-                        <p class="text-[11px] text-indigo-200">Szybki kontakt w sprawie miejsca postojowego</p>
+                        <p class="text-[11px] text-white/80">Szybki kontakt w sprawie miejsca postojowego</p>
                     </div>
                 </div>
                 <button onclick="closeModal('chat-drawer')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center">
@@ -729,8 +841,8 @@
             </div>
             <div id="chat-messages-feed" class="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50"></div>
             <form onsubmit="sendChatMessage(event)" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
-                <input type="text" id="chat-input-text" required placeholder="Napisz wiadomość do sąsiada..." class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
-                <button type="submit" class="p-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm">
+                <input type="text" id="chat-input-text" required placeholder="Napisz wiadomość do sąsiada..." class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-sm focus:bg-white outline-none">
+                <button type="submit" class="p-3 rounded-xl btn-accent transition shadow-sm">
                     <i class="fa-solid fa-paper-plane"></i>
                 </button>
             </form>
@@ -743,37 +855,37 @@
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
                     <i class="fa-solid fa-database text-emerald-600"></i>
-                    <span>Konfiguracja bazy Supabase (1 wspólna baza)</span>
+                    <span>Baza Supabase (połączono domyślnie)</span>
                 </h3>
                 <button onclick="closeModal('supabase-config-modal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="space-y-4 text-sm">
-                <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-950 text-xs leading-relaxed">
-                    <strong>Jak działa bezpieczna aktualizacja aplikacji?</strong><br>
-                    Kod aplikacji (HTML/JS) jest oddzielony od danych w Supabase. Każda nowa wersja aplikacji automatycznie odświeża się na telefonach (również ze skrótu PWA), <strong>nie nadpisując</strong> żadnych bloków, miejsc ani rezerwacji zapisanych w PostgreSQL.
+                <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs leading-relaxed">
+                    <strong>Baza jest wpisana na stałe w aplikacji!</strong><br>
+                    Każdy sąsiad po otwarciu strony łączy się od razu z Twoją bazą Supabase bez ręcznego wklejania kluczy. Poniższy skrypt SQL zawiera też uprawnienia dla publicznego podglądu nazwy bloku z linku zaproszenia (`GRANT SELECT ON buildings TO anon`) oraz ochrony przed duplikatami adresów.
                 </div>
                 <div class="grid grid-cols-1 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Supabase Project URL</label>
-                        <input type="url" id="cfg-supabase-url" placeholder="https://xyzcompany.supabase.co" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-xs">
+                        <input type="url" id="cfg-supabase-url" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-xs">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Supabase Anon Public Key</label>
-                        <input type="text" id="cfg-supabase-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-xs">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Supabase Publishable / Anon Key</label>
+                        <input type="text" id="cfg-supabase-key" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-xs">
                     </div>
                 </div>
                 <div class="flex flex-wrap gap-2">
                     <button onclick="saveSupabaseConfig()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm">
-                        Zapisz klucze i połącz z Supabase
+                        Zapisz niestandardowe klucze
                     </button>
-                    <button onclick="clearSupabaseConfig()" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs">
-                        Wyczyść (Tryb Demo)
+                    <button onclick="resetToDefaultSupabase()" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs">
+                        Przywróć domyślną bazę projektu
                     </button>
                 </div>
                 <hr class="border-slate-200">
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
-                        <label class="text-xs font-bold text-slate-700">Skrypt SQL do wklejenia w Supabase SQL Editor:</label>
+                        <label class="text-xs font-bold text-slate-700">Skrypt SQL (uruchom w Supabase SQL Editor):</label>
                         <button onclick="copySqlSchema()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-700">
                             <i class="fa-regular fa-copy"></i> Kopiuj SQL
                         </button>
@@ -810,11 +922,10 @@ CREATE TABLE IF NOT EXISTS parking_spots (
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
--- Bezpieczna migracja kolumn dla istniejących baz (nie nadpisuje danych):
 ALTER TABLE parking_spots ADD COLUMN IF NOT EXISTS notes TEXT;
 ALTER TABLE parking_spots ADD COLUMN IF NOT EXISTS default_price_info TEXT;
 
--- 4. Grafik dostępności (kiedy miejsce jest wolne)
+-- 4. Grafik dostępności
 CREATE TABLE IF NOT EXISTS availabilities (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   spot_id UUID REFERENCES parking_spots(id) ON DELETE CASCADE,
@@ -842,7 +953,7 @@ CREATE TABLE IF NOT EXISTS bookings (
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
--- 6. Wiadomości czatu (Napisz do właściciela)
+-- 6. Wiadomości czatu
 CREATE TABLE IF NOT EXISTS messages (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   spot_id UUID REFERENCES parking_spots(id) ON DELETE CASCADE,
@@ -852,6 +963,13 @@ CREATE TABLE IF NOT EXISTS messages (
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
+-- Uprawnienia GRANT (w tym odczyt nazwy bloku przed zalogowaniem przez anon)
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT ON TABLE buildings TO anon;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO authenticated;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO authenticated;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO authenticated;
+
 -- Włączenie Row Level Security (RLS)
 ALTER TABLE buildings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE building_members ENABLE ROW LEVEL SECURITY;
@@ -860,41 +978,65 @@ ALTER TABLE availabilities ENABLE ROW LEVEL SECURITY;
 ALTER TABLE bookings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE messages ENABLE ROW LEVEL SECURITY;
 
--- Polityki dostępu (widoczność ograniczona do członków danego bloku)
-CREATE POLICY "Read buildings by invite or membership" ON buildings FOR SELECT USING (true);
-CREATE POLICY "Insert buildings authenticated" ON buildings FOR INSERT WITH CHECK (auth.uid() = created_by);
+-- Polityki dostępu
+DROP POLICY IF EXISTS "Read buildings by invite or membership" ON buildings;
+CREATE POLICY "Read buildings by invite or membership" ON buildings FOR SELECT TO anon, authenticated USING (true);
 
-CREATE POLICY "Manage own memberships" ON building_members FOR ALL USING (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Insert buildings authenticated" ON buildings;
+CREATE POLICY "Insert buildings authenticated" ON buildings FOR INSERT TO authenticated WITH CHECK (auth.uid() = created_by);
 
-CREATE POLICY "Read spots in joined buildings" ON parking_spots FOR SELECT USING (
+DROP POLICY IF EXISTS "Manage own memberships" ON building_members;
+CREATE POLICY "Manage own memberships" ON building_members FOR ALL TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Read spots in joined buildings" ON parking_spots;
+CREATE POLICY "Read spots in joined buildings" ON parking_spots FOR SELECT TO authenticated USING (
   EXISTS (SELECT 1 FROM building_members bm WHERE bm.building_id = parking_spots.building_id AND bm.user_id = auth.uid())
 );
-CREATE POLICY "Manage own spots" ON parking_spots FOR ALL USING (auth.uid() = owner_id);
 
-CREATE POLICY "Read availabilities in joined buildings" ON availabilities FOR SELECT USING (
+DROP POLICY IF EXISTS "Manage own spots" ON parking_spots;
+CREATE POLICY "Manage own spots" ON parking_spots FOR ALL TO authenticated USING (auth.uid() = owner_id) WITH CHECK (auth.uid() = owner_id);
+
+DROP POLICY IF EXISTS "Read availabilities in joined buildings" ON availabilities;
+CREATE POLICY "Read availabilities in joined buildings" ON availabilities FOR SELECT TO authenticated USING (
   EXISTS (
     SELECT 1 FROM parking_spots ps
     JOIN building_members bm ON bm.building_id = ps.building_id
     WHERE ps.id = availabilities.spot_id AND bm.user_id = auth.uid()
   )
 );
-CREATE POLICY "Manage own spot availabilities" ON availabilities FOR ALL USING (
+
+DROP POLICY IF EXISTS "Manage own spot availabilities" ON availabilities;
+CREATE POLICY "Manage own spot availabilities" ON availabilities FOR ALL TO authenticated USING (
+  EXISTS (SELECT 1 FROM parking_spots ps WHERE ps.id = availabilities.spot_id AND ps.owner_id = auth.uid())
+) WITH CHECK (
   EXISTS (SELECT 1 FROM parking_spots ps WHERE ps.id = availabilities.spot_id AND ps.owner_id = auth.uid())
 );
 
-CREATE POLICY "Read bookings in joined buildings" ON bookings FOR SELECT USING (
+DROP POLICY IF EXISTS "Read bookings in joined buildings" ON bookings;
+CREATE POLICY "Read bookings in joined buildings" ON bookings FOR SELECT TO authenticated USING (
   EXISTS (
     SELECT 1 FROM parking_spots ps
     JOIN building_members bm ON bm.building_id = ps.building_id
     WHERE ps.id = bookings.spot_id AND bm.user_id = auth.uid()
   )
 );
-CREATE POLICY "Insert booking authenticated" ON bookings FOR INSERT WITH CHECK (auth.uid() = renter_id);
-CREATE POLICY "Update booking by renter or owner" ON bookings FOR UPDATE USING (
+
+DROP POLICY IF EXISTS "Insert booking authenticated" ON bookings;
+CREATE POLICY "Insert booking authenticated" ON bookings FOR INSERT TO authenticated WITH CHECK (auth.uid() = renter_id);
+
+DROP POLICY IF EXISTS "Update booking by renter or owner" ON bookings;
+CREATE POLICY "Update booking by renter or owner" ON bookings FOR UPDATE TO authenticated USING (
   auth.uid() = renter_id OR EXISTS (SELECT 1 FROM parking_spots ps WHERE ps.id = bookings.spot_id AND ps.owner_id = auth.uid())
 );
 
-CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL USING (
+DROP POLICY IF EXISTS "Read and send messages in joined buildings" ON messages;
+CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL TO authenticated USING (
+  EXISTS (
+    SELECT 1 FROM parking_spots ps
+    JOIN building_members bm ON bm.building_id = ps.building_id
+    WHERE ps.id = messages.spot_id AND bm.user_id = auth.uid()
+  )
+) WITH CHECK (
   EXISTS (
     SELECT 1 FROM parking_spots ps
     JOIN building_members bm ON bm.building_id = ps.building_id
@@ -911,41 +1053,25 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL U
         <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl max-h-[85vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center gap-2">
-                    <span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-xs">v1.3.5</span>
+                    <span class="px-2.5 py-1 rounded-full badge-accent font-extrabold text-xs">v1.4.0</span>
                     <h3 class="text-lg font-extrabold text-slate-900">Co nowego w aplikacji?</h3>
                 </div>
                 <button onclick="closeModal('changelog-modal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="space-y-4 text-xs">
-                <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900">
-                    <i class="fa-solid fa-arrows-rotate mr-1"></i>
-                    <strong>Automatyczna aktualizacja PWA:</strong> Aplikacja uruchomiona ze skrótu na iPhone lub Androidzie zawsze sprawdza najnowszą wersję przy otwarciu, zachowując 100% Twoich danych w chmurze Supabase.
-                </div>
                 <div class="border-l-2 border-indigo-600 pl-3.5 space-y-1">
-                    <div class="font-bold text-slate-900 text-sm">Wersja 1.3.5 (Aktualna)</div>
+                    <div class="font-bold text-slate-900 text-sm">Wersja 1.4.0 (Aktualna)</div>
                     <ul class="list-disc list-inside text-slate-600 space-y-1">
-                        <li>Zmieniono ikonę aplikacji (w nagłówku, na ekranie logowania oraz dla skrótów PWA na iPhone/Android) na grafikę <strong>samochodu ze znakiem P</strong>.</li>
+                        <li><strong>Powitanie kontekstowe na ekranie logowania:</strong> Dedykowany link pokazuje <em>„Witamy, logujesz się do bloku [Nazwa]”</em>, a link ogólny zachęca <em>„Zaloguj się, żeby założyć blok”</em>.</li>
+                        <li><strong>Ochrona przed duplikatami adresów:</strong> Próba założenia istniejącego bloku proponuje dołączenie lub skopiowanie linku zaproszenia.</li>
+                        <li><strong>5 motywów kolorystycznych:</strong> Możliwość wyboru koloru aplikacji w górnym pasku (Indygo, Szmaragd, Błękit, Bursztyn, Koral).</li>
+                        <li><strong>Wbudowana konfiguracja Supabase:</strong> Brak konieczności ręcznego wpisywania kluczy przez sąsiadów.</li>
                     </ul>
                 </div>
                 <div class="border-l-2 border-slate-300 pl-3.5 space-y-1">
-                    <div class="font-bold text-slate-700 text-sm">Wersja 1.3.4</div>
+                    <div class="font-bold text-slate-700 text-sm">Wersja 1.3.6</div>
                     <ul class="list-disc list-inside text-slate-500 space-y-1">
-                        <li>Naprawiono <strong>Tryb Demo</strong> oraz brakujące funkcje obsługi zakładek, rezerwacji, edycji miejsc i czatu.</li>
-                    </ul>
-                </div>
-                <div class="border-l-2 border-slate-300 pl-3.5 space-y-1">
-                    <div class="font-bold text-slate-700 text-sm">Wersja 1.3.3</div>
-                    <ul class="list-disc list-inside text-slate-500 space-y-1">
-                        <li>Wprowadzono europejski format dat <strong>DD.MM.YYYY</strong> na osi czasu oraz w formularzach.</li>
-                        <li>Uproszczono wybór czasu udostępnienia miejsca do <strong>pełnych godzin</strong> (00:00 – 23:00).</li>
-                        <li>Zmniejszono granularność osi czasu (Timeline) – podziałka co <strong>6 godzin</strong> (00:00, 06:00, 12:00, 18:00).</li>
-                    </ul>
-                </div>
-                <div class="border-l-2 border-slate-300 pl-3.5 space-y-1">
-                    <div class="font-bold text-slate-700 text-sm">Wersja 1.3.1</div>
-                    <ul class="list-disc list-inside text-slate-500 space-y-1">
-                        <li>Dodano pełną <strong>edycję miejsca postojowego</strong> oraz bezpieczne usuwanie miejsca w zakładce „Moje miejsce”.</li>
-                        <li>Dodano edycję okien dostępności z walidacją nakładania się terminów.</li>
+                        <li>Powiadomienia o błędach i sukcesach wyświetlane zawsze nad oknami modalnymi.</li>
                     </ul>
                 </div>
             </div>
@@ -980,13 +1106,18 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL U
     </div>
 
     <script>
-        const APP_VERSION = '1.3.5';
+        const APP_VERSION = '1.4.0';
         const DEMO_STORAGE_KEY = 'parkuju_demo_state_v1';
+
+        // Wpisane na stałe dane projektu Supabase
+        const DEFAULT_SUPABASE_URL = 'https://zopkfvqfxxksgovhcxrc.supabase.co';
+        const DEFAULT_SUPABASE_KEY = 'sb_publishable_U0xNEseKCVTqbhOVBoBIWA_l9W5I1Ro';
 
         let supabaseClient = null;
         let isDemoMode = false;
         let currentUser = null;
         let activeBuildingId = null;
+        let detectedDuplicateBuilding = null;
 
         let state = {
             buildings: [],
@@ -997,20 +1128,8 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL U
         };
 
         window.addEventListener('DOMContentLoaded', async () => {
+            applySavedTheme();
             setupPwaAssets();
-
-            const urlParams = new URLSearchParams(window.location.search);
-            const inviteCodeFromUrl = urlParams.get('blok');
-            if (inviteCodeFromUrl) {
-                const cleanCode = inviteCodeFromUrl.trim().toUpperCase();
-                try { localStorage.setItem('parkuju_pending_invite', cleanCode); } catch (e) {}
-                const banner = document.getElementById('auth-invite-banner');
-                const codeLabel = document.getElementById('auth-invite-code-display');
-                if (banner && codeLabel) {
-                    banner.classList.remove('hidden');
-                    codeLabel.textContent = cleanCode;
-                }
-            }
 
             const dateInput = document.getElementById('timeline-start-date');
             if (dateInput) {
@@ -1021,22 +1140,111 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL U
 
             populateFullHourSelects();
 
-            let savedUrl = '';
-            let savedKey = '';
+            let activeUrl = DEFAULT_SUPABASE_URL;
+            let activeKey = DEFAULT_SUPABASE_KEY;
             try {
-                savedUrl = localStorage.getItem('parkuju_sb_url') || '';
-                savedKey = localStorage.getItem('parkuju_sb_key') || '';
+                const customUrl = localStorage.getItem('parkuju_sb_url');
+                const customKey = localStorage.getItem('parkuju_sb_key');
+                if (customUrl && customKey) {
+                    activeUrl = customUrl;
+                    activeKey = customKey;
+                }
             } catch (e) {}
 
-            if (savedUrl && savedKey && window.supabase) {
-                document.getElementById('cfg-supabase-url').value = savedUrl;
-                document.getElementById('cfg-supabase-key').value = savedKey;
-                initSupabase(savedUrl, savedKey);
-                await checkSupabaseSession();
+            document.getElementById('cfg-supabase-url').value = activeUrl;
+            document.getElementById('cfg-supabase-key').value = activeKey;
+
+            if (activeUrl && activeKey && window.supabase) {
+                initSupabase(activeUrl, activeKey);
+            }
+
+            // Obsługa linku dedykowanego (?blok=KOD) vs link ogólny
+            const urlParams = new URLSearchParams(window.location.search);
+            const inviteCodeFromUrl = urlParams.get('blok');
+            if (inviteCodeFromUrl) {
+                const cleanCode = inviteCodeFromUrl.trim().toUpperCase();
+                try { localStorage.setItem('parkuju_pending_invite', cleanCode); } catch (e) {}
+                await resolveInviteBannerOnAuthScreen(cleanCode);
             } else {
-                updateHeaderModeBadge('Tryb offline / gotowy do logowania');
+                setAuthWelcomeGeneral();
+            }
+
+            if (supabaseClient) {
+                await checkSupabaseSession();
             }
         });
+
+        function applySavedTheme() {
+            let theme = 'indigo';
+            try { theme = localStorage.getItem('parkuju_theme') || 'indigo'; } catch (e) {}
+            setAppTheme(theme, false);
+        }
+
+        function setAppTheme(themeName, save = true) {
+            const validThemes = ['indigo', 'emerald', 'ocean', 'amber', 'rose'];
+            const chosen = validThemes.includes(themeName) ? themeName : 'indigo';
+            document.body.setAttribute('data-theme', chosen);
+
+            const metaColors = {
+                indigo: '#0f172a',
+                emerald: '#064e3b',
+                ocean: '#0c4a6e',
+                amber: '#451a03',
+                rose: '#4c0519'
+            };
+            const metaTag = document.getElementById('meta-theme-color');
+            if (metaTag) metaTag.setAttribute('content', metaColors[chosen] || '#0f172a');
+
+            if (save) {
+                try { localStorage.setItem('parkuju_theme', chosen); } catch (e) {}
+            }
+        }
+
+        function setAuthWelcomeGeneral() {
+            const titleEl = document.getElementById('auth-welcome-title');
+            const subEl = document.getElementById('auth-welcome-subtitle');
+            const banner = document.getElementById('auth-invite-banner');
+            if (titleEl) titleEl.textContent = 'Zaloguj się, żeby założyć blok';
+            if (subEl) subEl.textContent = 'Utwórz prywatną przestrzeń dla swojego budynku lub dołącz kodem od sąsiada.';
+            if (banner) banner.classList.add('hidden');
+        }
+
+        async function resolveInviteBannerOnAuthScreen(cleanCode) {
+            const titleEl = document.getElementById('auth-welcome-title');
+            const subEl = document.getElementById('auth-welcome-subtitle');
+            const banner = document.getElementById('auth-invite-banner');
+            const headline = document.getElementById('auth-invite-headline');
+            const codeLabel = document.getElementById('auth-invite-code-display');
+
+            if (banner) banner.classList.remove('hidden');
+            if (codeLabel) codeLabel.textContent = cleanCode;
+
+            let buildingName = '';
+            if (supabaseClient) {
+                try {
+                    const { data } = await supabaseClient
+                        .from('buildings')
+                        .select('name')
+                        .eq('invite_code', cleanCode)
+                        .maybeSingle();
+                    if (data && data.name) buildingName = data.name;
+                } catch (e) {}
+            }
+
+            if (!buildingName) {
+                const slugPart = cleanCode.split('-')[0];
+                if (slugPart && slugPart !== 'BLOK') buildingName = slugPart;
+            }
+
+            if (buildingName) {
+                if (titleEl) titleEl.textContent = `Witamy, logujesz się do bloku ${buildingName}`;
+                if (headline) headline.textContent = `Witamy, logujesz się do bloku ${buildingName}`;
+                if (subEl) subEl.textContent = 'Zaloguj się swoim adresem e-mail, aby zobaczyć dostępne miejsca postojowe w tym bloku.';
+            } else {
+                if (titleEl) titleEl.textContent = 'Witamy, logujesz się do bloku sąsiadów';
+                if (headline) headline.textContent = 'Witamy, logujesz się do bloku!';
+            }
+        }
 
         function setupPwaAssets() {
             try {
@@ -1097,18 +1305,19 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL U
             } catch (e) {}
             initSupabase(url, key);
             closeModal('supabase-config-modal');
-            showToast('Zapisano połączenie z Supabase! Zaloguj się przez e-mail.', 'success');
+            showToast('Zapisano połączenie z Supabase!', 'success');
         }
 
-        function clearSupabaseConfig() {
+        function resetToDefaultSupabase() {
             try {
                 localStorage.removeItem('parkuju_sb_url');
                 localStorage.removeItem('parkuju_sb_key');
             } catch (e) {}
-            supabaseClient = null;
+            document.getElementById('cfg-supabase-url').value = DEFAULT_SUPABASE_URL;
+            document.getElementById('cfg-supabase-key').value = DEFAULT_SUPABASE_KEY;
+            initSupabase(DEFAULT_SUPABASE_URL, DEFAULT_SUPABASE_KEY);
             closeModal('supabase-config-modal');
-            updateHeaderModeBadge('Tryb Demo / brak bazy');
-            showToast('Wyczyszczono konfigurację Supabase.', 'info');
+            showToast('Przywrócono domyślną bazę projektu Supabase.', 'info');
         }
 
         async function checkSupabaseSession() {
@@ -1128,9 +1337,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL U
                 return;
             }
             if (!supabaseClient) {
-                showToast('Najpierw skonfiguruj klucze Supabase (ikona Baza / SQL) lub wybierz Tryb Demo.', 'error');
-                openModal('supabase-config-modal');
-                return;
+                initSupabase(DEFAULT_SUPABASE_URL, DEFAULT_SUPABASE_KEY);
             }
             const btn = document.getElementById('btn-send-otp');
             btn.disabled = true;
@@ -1184,7 +1391,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL U
             document.getElementById('auth-screen').classList.remove('hidden');
             document.getElementById('logout-btn').classList.add('hidden');
             document.getElementById('floating-chat-btn').classList.add('hidden');
-            updateHeaderModeBadge('Wylogowano');
+            updateHeaderModeBadge('Połączono z bazą Supabase');
             showToast('Wylogowano pomyślnie.', 'info');
         }
 
@@ -1194,7 +1401,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL U
                 currentUser = { id: 'demo-user-001', email: 'jan.sasiad@blok.pl' };
                 initDemoDataIfEmpty();
                 await enterAuthenticatedApp();
-                showToast('Uruchomiono Tryb Demo! Możesz testować rezerwacje, oś czasu i panel właściciela.', 'success');
+                showToast('Uruchomiono Tryb Demo!', 'success');
             } catch (err) {
                 showToast('Błąd uruchamiania Trybu Demo: ' + err.message, 'error');
             }
@@ -1207,8 +1414,8 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL U
 
             return {
                 buildings: [
-                    { id: 'bld-1', name: 'ul. Słoneczna 14 (Garaż Podziemny)', invite_code: 'SLONECZNA-14', created_by: 'demo-user-001' },
-                    { id: 'bld-2', name: 'Osiedle Zielone Tarasy – Budynek B', invite_code: 'ZIELONE-B', created_by: 'other-owner-2' }
+                    { id: 'bld-1', name: 'Zauchy 7 (Garaż Podziemny)', invite_code: 'ZAUCHY7-140', created_by: 'demo-user-001' },
+                    { id: 'bld-2', name: 'ul. Słoneczna 14 – Klatka A-C', invite_code: 'SLONECZNA-14', created_by: 'other-owner-2' }
                 ],
                 spots: [
                     {
@@ -1219,7 +1426,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL U
                         owner_phone: '501 234 567',
                         spot_number: 'Miejsce #12 (Twoje)',
                         level_desc: 'Poziom -1, przy windzie A',
-                        notes: 'Wjazd od ul. Słonecznej, szerokie miejsce obok słupa.',
+                        notes: 'Wjazd od ul. Zauchy, szerokie miejsce obok słupa.',
                         default_price_info: 'Postaw kawę ☕',
                         coffee_link: 'https://buycoffee.to/sasiad-jan (lub BLIK: 501 234 567)'
                     },
@@ -1313,7 +1520,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL U
             let pendingInvite = null;
             try { pendingInvite = localStorage.getItem('parkuju_pending_invite'); } catch (e) {}
             if (pendingInvite) {
-                await joinBuildingByCode(pendingInvite, true);
+                await joinBuildingByCode(pendingInvite, false);
                 try { localStorage.removeItem('parkuju_pending_invite'); } catch (e) {}
             }
 
@@ -1402,11 +1609,66 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL U
             copyTextToClipboard(url.toString(), 'Skopiowano prywatny link zaproszenia dla sąsiadów!');
         }
 
+        // Normalizacja adresu bloku (ignoruje "ul.", wielkość liter, polskie znaki i spacje)
+        function normalizeAddressString(str) {
+            return String(str || '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/\b(ul|ulica|os|osiedle|al|aleja|pl|plac)\.?\s*/g, '')
+                .replace(/[^a-z0-9]/g, '');
+        }
+
+        function openAddBuildingModal() {
+            document.getElementById('new-building-name').value = '';
+            clearDuplicateBuildingWarning();
+            openModal('add-building-modal');
+        }
+
+        function clearDuplicateBuildingWarning() {
+            detectedDuplicateBuilding = null;
+            const box = document.getElementById('duplicate-building-box');
+            if (box) box.classList.add('hidden');
+        }
+
+        async function findExistingBuildingByAddress(inputName) {
+            const targetNorm = normalizeAddressString(inputName);
+            if (!targetNorm) return null;
+
+            if (isDemoMode) {
+                return state.buildings.find(b => normalizeAddressString(b.name) === targetNorm) || null;
+            }
+            if (supabaseClient) {
+                const { data } = await supabaseClient.from('buildings').select('id, name, invite_code');
+                if (Array.isArray(data)) {
+                    return data.find(b => normalizeAddressString(b.name) === targetNorm) || null;
+                }
+            }
+            return null;
+        }
+
         async function submitAddBuilding(e) {
             e.preventDefault();
             const name = document.getElementById('new-building-name').value.trim();
             if (!name) return;
-            const slug = name.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 8) || 'BLOK';
+
+            // Sprawdź, czy blok o takim adresie już istnieje
+            const existing = await findExistingBuildingByAddress(name);
+            if (existing) {
+                detectedDuplicateBuilding = existing;
+                document.getElementById('dup-building-name').textContent = existing.name;
+                document.getElementById('dup-building-code').textContent = existing.invite_code;
+                document.getElementById('duplicate-building-box').classList.remove('hidden');
+                showToast(`Blok „${existing.name}” już istnieje! Dołącz do niego zamiast tworzyć duplikat.`, 'info');
+                return;
+            }
+
+            const slug = name
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-zA-Z0-9]/g, '')
+                .toUpperCase()
+                .slice(0, 8) || 'BLOK';
             const inviteCode = `${slug}-${Math.floor(100 + Math.random() * 900)}`;
 
             if (isDemoMode) {
@@ -1417,14 +1679,31 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL U
             } else if (supabaseClient) {
                 const { data, error } = await supabaseClient.from('buildings').insert([{ name, invite_code: inviteCode, created_by: currentUser.id }]).select().single();
                 if (error) { showToast('Błąd tworzenia bloku: ' + error.message, 'error'); return; }
-                await supabaseClient.from('building_members').insert([{ building_id: data.id, user_id: currentUser.id }]);
+                const { error: memErr } = await supabaseClient.from('building_members').insert([{ building_id: data.id, user_id: currentUser.id }]);
+                if (memErr) { showToast('Błąd przypisania do bloku: ' + memErr.message, 'error'); return; }
                 activeBuildingId = data.id;
             }
 
             document.getElementById('new-building-name').value = '';
+            clearDuplicateBuildingWarning();
             closeModal('add-building-modal');
             showToast(`Utworzono blok! Kod zaproszenia: ${inviteCode}`, 'success');
             await refreshAllData();
+        }
+
+        async function joinDetectedDuplicateBuilding() {
+            if (!detectedDuplicateBuilding) return;
+            const code = detectedDuplicateBuilding.invite_code;
+            clearDuplicateBuildingWarning();
+            closeModal('add-building-modal');
+            await joinBuildingByCode(code, false);
+        }
+
+        function copyDetectedDuplicateLink() {
+            if (!detectedDuplicateBuilding) return;
+            const url = new URL(window.location.href.split('?')[0]);
+            url.searchParams.set('blok', detectedDuplicateBuilding.invite_code);
+            copyTextToClipboard(url.toString(), `Skopiowano link do istniejącego bloku: ${detectedDuplicateBuilding.name}`);
         }
 
         async function submitJoinBuilding(e) {
@@ -1443,9 +1722,9 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL U
                     activeBuildingId = found.id;
                     renderBuildingSelector();
                     renderTimeline();
-                    if (!silent) showToast(`Przełączono na blok: ${found.name}`, 'success');
+                    if (!silent) showToast(`Dołączono do bloku: ${found.name}`, 'success');
                 } else if (!silent) {
-                    showToast('Nie znaleziono bloku o podanym kodzie (w Demo użyj np. SLONECZNA-14).', 'error');
+                    showToast('Nie znaleziono bloku o podanym kodzie (w Demo użyj np. ZAUCHY7-140).', 'error');
                 }
                 return;
             }
@@ -1469,11 +1748,11 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL U
                 if (!panel || !btn) return;
                 if (t === tabName) {
                     panel.classList.remove('hidden');
-                    btn.classList.add('bg-white', 'text-indigo-600', 'shadow-sm');
+                    btn.classList.add('bg-white', 'text-accent', 'shadow-sm');
                     btn.classList.remove('text-slate-600');
                 } else {
                     panel.classList.add('hidden');
-                    btn.classList.remove('bg-white', 'text-indigo-600', 'shadow-sm');
+                    btn.classList.remove('bg-white', 'text-accent', 'shadow-sm');
                     btn.classList.add('text-slate-600');
                 }
             });
@@ -1590,7 +1869,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL U
                     barsHtml += `
                         <div style="left:${leftPct}%; width:${Math.max(widthPct, 2)}%"
                             title="ZAREZERWOWANE: ${formatFullDateTime(bkStart)} - ${formatFullDateTime(bkEnd)}"
-                            class="absolute top-1.5 bottom-1.5 rounded-lg ${isMine ? 'bg-indigo-600 border-indigo-800' : 'bg-rose-500 border-rose-700'} text-white text-[11px] font-bold px-2 flex items-center gap-1 shadow-md overflow-hidden whitespace-nowrap z-20 border">
+                            class="absolute top-1.5 bottom-1.5 rounded-lg ${isMine ? 'btn-accent border-slate-900' : 'bg-rose-500 border-rose-700'} text-white text-[11px] font-bold px-2 flex items-center gap-1 shadow-md overflow-hidden whitespace-nowrap z-20 border">
                             <i class="fa-solid fa-lock text-[10px] shrink-0"></i>
                             <span class="truncate">${isMine ? 'Twoja rezerwacja' : 'Zarezerwowane'}</span>
                         </div>`;
@@ -1606,11 +1885,11 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL U
                         <div class="w-40 sm:w-52 shrink-0 sticky left-0 z-30 bg-white border-r border-slate-200 p-3 flex flex-col justify-center shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)]">
                             <div class="flex items-center gap-1.5">
                                 <span class="font-extrabold text-slate-900 text-xs sm:text-sm truncate">${escapeHtml(spot.spot_number)}</span>
-                                ${isOwn ? '<span class="text-[10px] bg-indigo-100 text-indigo-700 font-bold px-1.5 py-0.5 rounded">Twoje</span>' : ''}
+                                ${isOwn ? '<span class="text-[10px] badge-accent font-bold px-1.5 py-0.5 rounded">Twoje</span>' : ''}
                             </div>
                             <span class="text-[11px] text-slate-500 truncate">${escapeHtml(spot.level_desc || 'Garaż')}</span>
                             <div class="mt-1 flex items-center gap-2">
-                                <button onclick="openChatForSpot('${spot.id}')" class="text-[11px] text-indigo-600 hover:underline font-semibold flex items-center gap-1">
+                                <button onclick="openChatForSpot('${spot.id}')" class="text-[11px] text-accent hover:underline font-semibold flex items-center gap-1">
                                     <i class="fa-regular fa-comment-dots"></i> Czat
                                 </button>
                                 ${spot.coffee_link ? `<button onclick="openCoffeeModal('${spot.id}')" class="text-[11px] text-amber-600 hover:underline font-semibold"><i class="fa-solid fa-mug-hot"></i> Kawa</button>` : ''}
@@ -1676,7 +1955,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL U
                             <button onclick="openBookingModal('${av.id}')" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition shadow-xs">
                                 Zarezerwuj termin
                             </button>
-                            <button onclick="openChatForSpot('${spot.id}')" class="p-2 rounded-xl bg-white border border-slate-300 hover:bg-indigo-50 text-indigo-600 text-xs" title="Napisz do właściciela">
+                            <button onclick="openChatForSpot('${spot.id}')" class="p-2 rounded-xl bg-white border border-slate-300 text-accent text-xs" title="Napisz do właściciela">
                                 <i class="fa-regular fa-comment-dots"></i>
                             </button>
                         </div>
@@ -1822,13 +2101,13 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL U
                                 <span class="font-extrabold text-slate-900 text-base">${escapeHtml(spotLabel)}</span>
                                 ${statusBadge}
                             </div>
-                            <p class="text-xs text-slate-700"><i class="fa-regular fa-clock text-indigo-600 mr-1"></i>Termin: <strong>${formatFullDateTime(bk.start_time)}</strong> – <strong>${formatFullDateTime(bk.end_time)}</strong></p>
-                            ${spot ? `<p class="text-xs text-slate-500">Właściciel: <strong>${escapeHtml(spot.owner_email)}</strong> • Tel: <a href="tel:${escapeHtml(spot.owner_phone)}" class="text-indigo-600 font-semibold underline">${escapeHtml(spot.owner_phone)}</a></p>` : ''}
+                            <p class="text-xs text-slate-700"><i class="fa-regular fa-clock text-accent mr-1"></i>Termin: <strong>${formatFullDateTime(bk.start_time)}</strong> – <strong>${formatFullDateTime(bk.end_time)}</strong></p>
+                            ${spot ? `<p class="text-xs text-slate-500">Właściciel: <strong>${escapeHtml(spot.owner_email)}</strong> • Tel: <a href="tel:${escapeHtml(spot.owner_phone)}" class="text-accent font-semibold underline">${escapeHtml(spot.owner_phone)}</a></p>` : ''}
                             ${bk.cancel_reason ? `<p class="text-xs text-rose-700 font-semibold mt-1"><i class="fa-solid fa-circle-info mr-1"></i>Powód anulowania: ${escapeHtml(bk.cancel_reason)}</p>` : ''}
                         </div>
                         <div class="flex flex-wrap items-center gap-2 shrink-0">
                             ${spot && spot.coffee_link ? `<button onclick="openCoffeeModal('${spot.id}')" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-xs flex items-center gap-1.5 transition"><i class="fa-solid fa-mug-hot"></i><span>Postaw kawę ☕</span></button>` : ''}
-                            ${spot ? `<button onclick="openChatForSpot('${spot.id}')" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center gap-1.5 transition"><i class="fa-regular fa-comment-dots"></i><span>Napisz do właściciela</span></button>` : ''}
+                            ${spot ? `<button onclick="openChatForSpot('${spot.id}')" class="px-3 py-2 rounded-xl badge-accent font-bold text-xs flex items-center gap-1.5 transition"><i class="fa-regular fa-comment-dots"></i><span>Napisz do właściciela</span></button>` : ''}
                             ${isConfirmed ? `<button onclick="cancelBookingByRenter('${bk.id}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-700 font-semibold text-xs transition">Rezygnuj</button>` : ''}
                         </div>
                     </div>`;
@@ -1851,7 +2130,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL U
             const sel = document.getElementById('spot-building-id');
             if (state.buildings.length === 0) {
                 showToast('Najpierw dodaj blok lub dołącz do niego kodem.', 'info');
-                openModal('add-building-modal');
+                openAddBuildingModal();
                 return;
             }
             sel.innerHTML = state.buildings.map(b => `<option value="${b.id}" ${b.id === activeBuildingId ? 'selected' : ''}>${escapeHtml(b.name)}</option>`).join('');
@@ -2177,7 +2456,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL U
                                         <i class="fa-brands fa-facebook"></i>
                                         <span>Udostępnij na FB</span>
                                     </button>
-                                    <button onclick="openEditAvailabilityModal('${av.id}')" class="p-1.5 rounded-lg bg-white hover:bg-indigo-50 text-indigo-600 border border-indigo-200 transition" title="Edytuj termin">
+                                    <button onclick="openEditAvailabilityModal('${av.id}')" class="p-1.5 rounded-lg bg-white hover:bg-slate-50 text-accent border border-slate-200 transition" title="Edytuj termin">
                                         <i class="fa-solid fa-pen"></i>
                                     </button>
                                     <button onclick="deleteAvailability('${av.id}')" class="p-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 transition" title="Usuń termin">
@@ -2191,18 +2470,18 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL U
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
                                 <div>
                                     <div class="flex items-center gap-2">
-                                        <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-extrabold text-xs">${escapeHtml(spot.spot_number)}</span>
+                                        <span class="px-2.5 py-1 rounded-lg btn-accent font-extrabold text-xs">${escapeHtml(spot.spot_number)}</span>
                                         <span class="text-xs font-semibold text-slate-500">${bld ? escapeHtml(bld.name) : ''}</span>
                                     </div>
                                     <p class="text-xs text-slate-600 mt-1">
                                         Lokalizacja: <strong>${escapeHtml(spot.level_desc || 'Brak opisu')}</strong> • Tel: <strong>${escapeHtml(spot.owner_phone)}</strong>
                                         ${spot.default_price_info ? ` • Domyślnie: <strong>${escapeHtml(spot.default_price_info)}</strong>` : ''}
                                     </p>
-                                    ${spot.notes ? `<p class="text-xs text-slate-500 mt-1 italic"><i class="fa-solid fa-circle-info text-indigo-400 mr-1"></i>${escapeHtml(spot.notes)}</p>` : ''}
+                                    ${spot.notes ? `<p class="text-xs text-slate-500 mt-1 italic"><i class="fa-solid fa-circle-info text-accent mr-1"></i>${escapeHtml(spot.notes)}</p>` : ''}
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2">
                                     <button onclick="openEditSpotModal('${spot.id}')" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center gap-1.5 transition">
-                                        <i class="fa-solid fa-pen-to-square text-indigo-600"></i>
+                                        <i class="fa-solid fa-pen-to-square text-accent"></i>
                                         <span>Edytuj miejsce</span>
                                     </button>
                                     <button onclick="openAddAvailabilityModal('${spot.id}')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-1.5 transition">
@@ -2229,7 +2508,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL U
                     const spot = mySpots.find(s => s.id === bk.spot_id);
                     const isConfirmed = bk.status === 'confirmed';
                     return `
-                        <div class="p-4 rounded-2xl border ${isConfirmed ? 'border-indigo-200 bg-indigo-50/40' : 'border-slate-200 bg-slate-50 opacity-75'} flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="p-4 rounded-2xl border ${isConfirmed ? 'bg-accent-soft' : 'border-slate-200 bg-slate-50 opacity-75'} flex flex-col md:flex-row md:items-center justify-between gap-4">
                             <div class="space-y-1">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="font-extrabold text-slate-900 text-sm">${spot ? escapeHtml(spot.spot_number) : 'Miejsce'}</span>
@@ -2239,9 +2518,9 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL U
                                 </div>
                                 <p class="text-xs text-slate-700">Termin: <strong>${formatFullDateTime(bk.start_time)}</strong> – <strong>${formatFullDateTime(bk.end_time)}</strong></p>
                                 <div class="p-2.5 rounded-xl bg-white border border-slate-200 text-xs space-y-0.5 mt-1">
-                                    <p class="font-bold text-slate-800"><i class="fa-solid fa-user text-indigo-600 mr-1"></i> Sąsiad: ${escapeHtml(bk.renter_name)} ${bk.car_plate ? `<span class="ml-1 font-mono bg-slate-100 px-1.5 py-0.5 rounded border border-slate-300">${escapeHtml(bk.car_plate)}</span>` : ''}</p>
+                                    <p class="font-bold text-slate-800"><i class="fa-solid fa-user text-accent mr-1"></i> Sąsiad: ${escapeHtml(bk.renter_name)} ${bk.car_plate ? `<span class="ml-1 font-mono bg-slate-100 px-1.5 py-0.5 rounded border border-slate-300">${escapeHtml(bk.car_plate)}</span>` : ''}</p>
                                     <p class="text-slate-600">
-                                        <i class="fa-solid fa-phone text-emerald-600 mr-1"></i> Tel: <a href="tel:${escapeHtml(bk.renter_phone)}" class="font-bold text-indigo-600 underline">${escapeHtml(bk.renter_phone)}</a>
+                                        <i class="fa-solid fa-phone text-emerald-600 mr-1"></i> Tel: <a href="tel:${escapeHtml(bk.renter_phone)}" class="font-bold text-accent underline">${escapeHtml(bk.renter_phone)}</a>
                                         &nbsp;•&nbsp;
                                         <i class="fa-solid fa-envelope text-slate-400 mr-1"></i> E-mail: <a href="mailto:${escapeHtml(bk.renter_email)}" class="underline">${escapeHtml(bk.renter_email)}</a>
                                     </p>
@@ -2249,7 +2528,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL U
                             </div>
                             ${isConfirmed ? `
                                 <div class="flex flex-wrap items-center gap-2 shrink-0">
-                                    <button onclick="openChatForSpot('${bk.spot_id}')" class="px-3 py-2 rounded-xl bg-white border border-slate-300 hover:bg-indigo-50 text-indigo-700 font-bold text-xs"><i class="fa-regular fa-comment-dots"></i> Czat</button>
+                                    <button onclick="openChatForSpot('${bk.spot_id}')" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-accent font-bold text-xs"><i class="fa-regular fa-comment-dots"></i> Czat</button>
                                     <button onclick="openOwnerCancelModal('${bk.id}')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-xs flex items-center gap-1.5"><i class="fa-solid fa-ban"></i><span>Anuluj + wyślij e-mail</span></button>
                                 </div>` : ''}
                         </div>`;
@@ -2345,7 +2624,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL U
                 return `
                     <div class="flex flex-col ${isMine ? 'items-end' : 'items-start'}">
                         <span class="text-[10px] text-slate-400 mb-0.5 px-1">${escapeHtml(m.sender_email)} • ${formatShortDateTime(m.created_at)}</span>
-                        <div class="max-w-[82%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed shadow-xs ${isMine ? 'bg-indigo-600 text-white rounded-br-sm' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'}">
+                        <div class="max-w-[82%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed shadow-xs ${isMine ? 'btn-accent rounded-br-sm' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'}">
                             ${escapeHtml(m.content)}
                         </div>
                     </div>`;
@@ -2395,7 +2674,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL U
             toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2.5 pointer-events-auto transition-all duration-300`;
             toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm shrink-0"></i><span>${escapeHtml(message)}</span>`;
             container.appendChild(toast);
-            setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 4000);
+            setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 4200);
         }
 
         function copyTextToClipboard(text, successMsg) {
