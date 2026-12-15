@@ -165,7 +165,7 @@
                     <div class="flex items-center gap-1.5">
                         <span class="font-extrabold text-sm sm:text-base tracking-tight truncate">Parkuj u Sąsiada</span>
                         <button type="button" onclick="event.stopPropagation(); openChangelogModal();" class="text-[10px] sm:text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 px-1.5 sm:px-2 py-0.5 rounded-full transition cursor-pointer shrink-0" title="Zobacz co nowego">
-                            v1.8.4
+                            v1.9.1
                         </button>
                     </div>
                     <p id="header-user-status" class="text-[10px] sm:text-xs text-slate-400 truncate max-w-[135px] sm:max-w-[260px]">Połączono z bazą</p>
@@ -206,7 +206,7 @@
     <!-- GŁÓWNA TREŚĆ APLIKACJI -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-24">
 
-        <!-- EKRAN 1: LOGOWANIE OTP / TRYB DEMO -->
+        <!-- EKRAN 1: LOGOWANIE OTP -->
         <section id="view-auth" class="max-w-md mx-auto mt-4 sm:mt-10 bg-white rounded-3xl shadow-xl border border-slate-200/80 p-6 sm:p-8">
             <div class="text-center mb-6">
                 <div class="w-16 h-16 rounded-2xl bg-accent-icon mx-auto flex items-center justify-center shadow-lg mb-4">
@@ -251,42 +251,30 @@
                     <button type="button" onclick="resetOtpStep()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 underline cursor-pointer">Wpisz inny adres e-mail</button>
                 </div>
             </form>
-
-            <div class="relative my-6">
-                <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
-                <div class="relative flex justify-center text-[11px] font-bold uppercase tracking-wider"><span class="bg-white px-3 text-slate-400">Lub przetestuj lokalnie</span></div>
-            </div>
-
-            <button type="button" onclick="enterDemoMode()" class="w-full py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm border border-slate-200 transition flex items-center justify-center gap-2 cursor-pointer">
-                <span>✨ Uruchom Tryb Demo (bez logowania)</span>
-            </button>
         </section>
 
         <!-- EKRAN 2: GŁÓWNY PANEL APLIKACJI (PO ZALOGOWANIU) -->
         <section id="view-app" class="hidden space-y-5">
 
-            <!-- Baner Trybu Demo -->
-            <div id="demo-banner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5 text-xs sm:text-sm text-amber-900">
-                    <span class="px-2 py-0.5 rounded-lg bg-amber-200 font-extrabold text-[11px] uppercase">Tryb Demo</span>
-                    <span>Testujesz aplikację lokalnie na przykładowych danych sąsiadów.</span>
-                </div>
-                <button type="button" onclick="resetDemoData()" class="px-3 py-1.5 rounded-xl bg-amber-200/80 hover:bg-amber-300 text-amber-950 text-xs font-bold transition cursor-pointer">Resetuj dane demo</button>
-            </div>
-
-            <!-- Baner Administratora z przeglądem wszystkich bloków -->
+            <!-- Baner Administratora z przełącznikiem Switch User oraz przeglądem bloków -->
             <div id="admin-banner" class="hidden bg-slate-900 text-white rounded-2xl p-4 space-y-3 shadow-md">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex items-center gap-3">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div class="flex items-start sm:items-center gap-3">
                         <span class="px-2.5 py-1 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-[11px] uppercase tracking-wider shrink-0">Tryb Administratora</span>
                         <div class="text-xs sm:text-sm text-slate-200">
-                            Pełny podgląd wszystkich utworzonych bloków, miejsc postojowych i rezerwacji w systemie.
+                            Pełny podgląd bloków, miejsc i rezerwacji oraz symulacja konta użytkownika.
                             <div id="admin-global-stats" class="font-mono text-emerald-400 font-bold mt-0.5">Bloki: 0 | Miejsca: 0 | Rezerwacje: 0</div>
                         </div>
                     </div>
-                    <button type="button" onclick="toggleAdminBuildingsOverview()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition cursor-pointer">
-                        🏢 Lista wszystkich bloków
-                    </button>
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                        <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5">
+                            <span class="text-[11px] font-bold text-amber-400 shrink-0">👤 Switch User:</span>
+                            <select id="admin-switch-user-select" onchange="handleAdminSwitchUser(this.value)" class="w-full sm:w-56 bg-transparent text-white text-xs font-bold focus:outline-none cursor-pointer"></select>
+                        </div>
+                        <button type="button" onclick="toggleAdminBuildingsOverview()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition cursor-pointer text-center">
+                            🏢 Lista bloków
+                        </button>
+                    </div>
                 </div>
                 <div id="admin-buildings-overview" class="hidden pt-3 border-t border-slate-700/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs"></div>
             </div>
@@ -298,23 +286,26 @@
                         <label for="building-selector" class="text-xs font-extrabold uppercase tracking-wider text-slate-500 shrink-0">🏢 Twój Blok:</label>
                         <select id="building-selector" onchange="handleBuildingChange(this.value)" class="w-full sm:max-w-md px-3.5 py-2.5 rounded-2xl border border-slate-300 bg-slate-50 font-bold text-sm text-slate-900 ring-accent"></select>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" onclick="openModal('modal-join-building')" class="px-3.5 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-200 transition cursor-pointer">
+                    <div class="grid grid-cols-2 sm:flex items-center gap-2 w-full md:w-auto">
+                        <button type="button" onclick="openModal('modal-join-building')" class="w-full sm:w-auto px-3.5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-200 transition cursor-pointer text-center">
                             🔑 Dołącz kodem
                         </button>
-                        <button type="button" onclick="openModal('modal-create-building')" class="px-3.5 py-2 rounded-2xl btn-accent text-xs font-bold shadow-sm cursor-pointer">
+                        <button type="button" onclick="openModal('modal-create-building')" class="w-full sm:w-auto px-3.5 py-2.5 rounded-2xl btn-accent text-xs font-bold shadow-sm cursor-pointer text-center">
                             + Dodaj nowy blok
                         </button>
                     </div>
                 </div>
 
                 <!-- Pasek zaproszenia sąsiadów dla aktywnego bloku -->
-                <div id="building-invite-bar" class="hidden pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2 text-xs text-slate-600">
+                <div id="building-invite-bar" class="hidden pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
                         <span>Kod zaproszenia do bloku:</span>
                         <code id="active-building-code" class="px-2.5 py-1 rounded-xl badge-accent font-mono font-extrabold text-xs">---</code>
+                        <a id="active-building-fb-link" href="#" target="_blank" rel="noopener" class="hidden px-2.5 py-1 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 font-bold text-[11px] hover:bg-blue-100">
+                            📘 Grupa FB wspólnoty ↗
+                        </a>
                     </div>
-                    <button type="button" onclick="copyBuildingInviteLink()" class="px-3.5 py-1.5 rounded-xl btn-accent text-xs font-bold shadow-sm flex items-center gap-1.5 cursor-pointer">
+                    <button type="button" onclick="copyBuildingInviteLink()" class="w-full sm:w-auto px-3.5 py-2 rounded-xl btn-accent text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 cursor-pointer">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
                         <span>Kopiuj link dla sąsiadów</span>
                     </button>
@@ -375,13 +366,14 @@
                             <span class="w-4 h-3 rounded bg-slate-500 inline-block"></span>
                             <span>Zajęte przez sąsiada</span>
                         </div>
+                        <div class="text-slate-400 italic">💡 Właściciel: kliknij lub przeciągnij po godzinach na swoim wierszu, aby udostępnić termin.</div>
                     </div>
                 </div>
 
                 <!-- Kontener siatki Resource Timeline -->
                 <div id="timeline-container" class="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden"></div>
 
-                <!-- Karty miejsc postojowych w budynku (szybki podgląd uwag, kawy, kontaktu i najbliższych wolnych okien) -->
+                <!-- Karty miejsc postojowych w budynku -->
                 <div id="timeline-spots-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </div>
 
@@ -464,7 +456,7 @@
     <!-- ==================== MODALE ==================== -->
 
     <!-- MODAL: REZERWACJA MIEJSCA -->
-    <div id="modal-book-spot" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div id="modal-book-spot" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
         <div onclick="closeModal('modal-book-spot')" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
         <div class="relative z-10 bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between">
@@ -472,29 +464,30 @@
                 <button type="button" onclick="closeModal('modal-book-spot')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold cursor-pointer">✕</button>
             </div>
             <div id="book-spot-summary" class="p-3.5 rounded-2xl badge-accent text-xs space-y-1"></div>
+            <div id="book-price-calculation" class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 font-bold"></div>
             <form onsubmit="handleConfirmBooking(event)" class="space-y-3">
                 <input type="hidden" id="book-spot-id">
                 <input type="hidden" id="book-availability-id">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Początek (data i godz.)</label>
-                        <input id="book-start" type="datetime-local" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold ring-accent">
+                    <div class="min-w-0">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Początek (DD.MM.YYYY HH:MM)</label>
+                        <input id="book-start" type="datetime-local" onchange="recalculateBookingPrice()" required class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold ring-accent">
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Koniec (data i godz.)</label>
-                        <input id="book-end" type="datetime-local" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold ring-accent">
+                    <div class="min-w-0">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Koniec (DD.MM.YYYY HH:MM)</label>
+                        <input id="book-end" type="datetime-local" onchange="recalculateBookingPrice()" required class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold ring-accent">
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">Twoje imię / mieszkanie (widoczne dla właściciela)</label>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Twoje imię / mieszkanie (widoczne dla właściciela) *</label>
                     <input id="book-renter-name" type="text" required placeholder="np. Tomek, m. 14" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ring-accent">
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Telefon kontaktowy *</label>
-                        <input id="book-renter-phone" type="tel" required placeholder="500 600 700" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ring-accent">
+                    <div class="min-w-0">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Telefon kontaktowy (9 cyfr) *</label>
+                        <input id="book-renter-phone" type="tel" inputmode="numeric" maxlength="11" required placeholder="500600700" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ring-accent">
                     </div>
-                    <div>
+                    <div class="min-w-0">
                         <label class="block text-xs font-bold text-slate-600 mb-1">Nr rejestracyjny auta</label>
                         <input id="book-car-plate" type="text" placeholder="KR 12345" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase ring-accent">
                     </div>
@@ -505,7 +498,7 @@
     </div>
 
     <!-- MODAL: SZCZEGÓŁY REZERWACJI (PO KLIKNIĘCIU PASKA NA OSI CZASU) -->
-    <div id="modal-booking-details" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div id="modal-booking-details" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
         <div onclick="closeModal('modal-booking-details')" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
         <div class="relative z-10 bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
@@ -517,7 +510,7 @@
     </div>
 
     <!-- MODAL: DODAJ / EDYTUJ MIEJSCE POSTOJOWE -->
-    <div id="modal-spot-form" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div id="modal-spot-form" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
         <div onclick="closeModal('modal-spot-form')" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
         <div class="relative z-10 bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between">
@@ -526,28 +519,34 @@
             </div>
             <form onsubmit="handleSaveSpot(event)" class="space-y-3">
                 <input type="hidden" id="spot-edit-id">
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="min-w-0">
                         <label class="block text-xs font-bold text-slate-600 mb-1">Numer / nazwa miejsca *</label>
                         <input id="spot-number" type="text" required placeholder="np. G-14" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold ring-accent">
                     </div>
-                    <div>
+                    <div class="min-w-0">
                         <label class="block text-xs font-bold text-slate-600 mb-1">Poziom / lokalizacja</label>
                         <input id="spot-level" list="building-levels-datalist" type="text" placeholder="np. Poziom -1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ring-accent">
                         <datalist id="building-levels-datalist"></datalist>
                     </div>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">Twój telefon (dla pilnego kontaktu) *</label>
-                    <input id="spot-owner-phone" type="tel" required placeholder="600 700 800" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ring-accent">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="min-w-0">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Twój telefon (9 cyfr) *</label>
+                        <input id="spot-owner-phone" type="tel" inputmode="numeric" maxlength="11" oninput="syncSpotBlikPhone()" required placeholder="600700800" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ring-accent">
+                    </div>
+                    <div class="min-w-0">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Kwota za dzień (PLN)</label>
+                        <input id="spot-daily-rate" type="number" min="0" step="1" placeholder="0 = za darmo" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ring-accent">
+                    </div>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">Domyślna cena / podziękowanie</label>
-                    <input id="spot-default-price" type="text" placeholder="np. Za darmo lub kawa ☕" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ring-accent">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">Link „Postaw kawę” (opcjonalnie, np. buycoffee.to)</label>
-                    <input id="spot-coffee-link" type="url" placeholder="https://buycoffee.to/twoj-nick" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ring-accent">
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                    <label class="block text-xs font-bold text-slate-700">Numer telefonu do przelewu BLIK</label>
+                    <input id="spot-blik-phone" type="tel" inputmode="numeric" maxlength="11" placeholder="9-cyfrowy numer telefonu BLIK" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm ring-accent">
+                    <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+                        <input id="spot-blik-same-phone" type="checkbox" onchange="syncSpotBlikPhone()" class="w-4 h-4 rounded accent-indigo-600">
+                        <span>Numer taki sam jak podany dla miejsca postojowego</span>
+                    </label>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">Uwagi dla kierowców</label>
@@ -562,9 +561,9 @@
     </div>
 
     <!-- MODAL: DODAJ / EDYTUJ OKNO DOSTĘPNOŚCI (PEŁNE GODZINY, DD.MM.YYYY) -->
-    <div id="modal-availability-form" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div id="modal-availability-form" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
         <div onclick="closeModal('modal-availability-form')" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
-        <div class="relative z-10 bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+        <div class="relative z-10 bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between">
                 <h3 id="modal-avail-title" class="text-lg font-extrabold text-slate-900">Udostępnij wolny termin</h3>
                 <button type="button" onclick="closeModal('modal-availability-form')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold cursor-pointer">✕</button>
@@ -572,45 +571,54 @@
             <form onsubmit="handleSaveAvailability(event)" class="space-y-3">
                 <input type="hidden" id="avail-spot-id">
                 <input type="hidden" id="avail-edit-id">
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Data od</label>
-                        <input id="avail-start-date" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold ring-accent">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="min-w-0">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Data od (DD.MM.YYYY)</label>
+                        <input id="avail-start-date" type="date" required class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold ring-accent">
                     </div>
-                    <div>
+                    <div class="min-w-0">
                         <label class="block text-xs font-bold text-slate-600 mb-1">Godzina od</label>
-                        <select id="avail-start-hour" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold ring-accent"></select>
+                        <select id="avail-start-hour" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold ring-accent"></select>
                     </div>
                 </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Data do</label>
-                        <input id="avail-end-date" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold ring-accent">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="min-w-0">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Data do (DD.MM.YYYY)</label>
+                        <input id="avail-end-date" type="date" required class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold ring-accent">
                     </div>
-                    <div>
+                    <div class="min-w-0">
                         <label class="block text-xs font-bold text-slate-600 mb-1">Godzina do</label>
-                        <select id="avail-end-hour" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold ring-accent"></select>
+                        <select id="avail-end-hour" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold ring-accent"></select>
                     </div>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">Warunki / cena</label>
                     <select id="avail-pricing-type" onchange="togglePriceCustomInput(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold ring-accent">
                         <option value="free">Za darmo (sąsiedzka pomoc)</option>
-                        <option value="coffee">Za symboliczną kawę ☕</option>
-                        <option value="paid">Odpłatnie (wpisz kwotę)</option>
+                        <option value="paid">Odpłatnie (kwota za dzień + BLIK)</option>
                     </select>
                 </div>
-                <div id="avail-price-custom-wrap" class="hidden">
-                    <label class="block text-xs font-bold text-slate-600 mb-1">Kwota / opis</label>
-                    <input id="avail-price-text" type="text" placeholder="np. 20 zł / doba" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ring-accent">
+                <div id="avail-price-custom-wrap" class="hidden p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kwota za dzień (PLN) *</label>
+                        <input id="avail-daily-rate" type="number" min="1" step="1" placeholder="np. 20" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold ring-accent">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Numer telefonu do BLIKa (9 cyfr) *</label>
+                        <input id="avail-blik-phone" type="tel" inputmode="numeric" maxlength="11" placeholder="600700800" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm ring-accent">
+                    </div>
+                    <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+                        <input id="avail-blik-same-phone" type="checkbox" onchange="syncAvailBlikPhone()" class="w-4 h-4 rounded accent-indigo-600">
+                        <span>Numer telefonu taki sam jak podany do miejsca postojowego</span>
+                    </label>
                 </div>
                 <button type="submit" class="w-full py-3 rounded-2xl btn-accent font-extrabold text-sm shadow-md cursor-pointer">Zapisz termin</button>
             </form>
         </div>
     </div>
 
-    <!-- MODAL: DODAJ NOWY BLOK (Z WERYFIKACJĄ DUPLIKATÓW) -->
-    <div id="modal-create-building" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <!-- MODAL: DODAJ NOWY BLOK (Z LINKIEM DO GRUPY FB I WERYFIKACJĄ DUPLIKATÓW) -->
+    <div id="modal-create-building" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
         <div onclick="closeModal('modal-create-building')" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
         <div class="relative z-10 bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
@@ -619,8 +627,13 @@
             </div>
             <form onsubmit="handleCreateBuilding(event)" class="space-y-3">
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">Nazwa bloku / adres (np. Zauchy 7)</label>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Nazwa bloku / adres (np. Zauchy 7) *</label>
                     <input id="new-building-name" type="text" required placeholder="np. ul. Zauchy 7" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ring-accent">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Link do grupy Facebook wspólnoty (opcjonalnie)</label>
+                    <input id="new-building-fb-url" type="url" placeholder="https://www.facebook.com/groups/..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ring-accent">
+                    <p class="text-[11px] text-slate-400 mt-1">Jeśli podasz link, udostępnianie wolnych miejsc przekieruje bezpośrednio na grupę wspólnoty.</p>
                 </div>
                 <div id="duplicate-building-box" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-2"></div>
                 <button type="submit" class="w-full py-3 rounded-2xl btn-accent font-extrabold text-sm shadow-md cursor-pointer">Utwórz blok i wygeneruj link</button>
@@ -672,7 +685,7 @@
         <div class="relative z-10 bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
             <div class="flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2">
-                    <span class="px-2.5 py-1 rounded-full badge-accent font-extrabold text-xs">v1.8.4</span>
+                    <span class="px-2.5 py-1 rounded-full badge-accent font-extrabold text-xs">v1.9.1</span>
                     <h3 class="text-lg font-extrabold text-slate-900">Co nowego w aplikacji?</h3>
                 </div>
                 <button type="button" onclick="closeModal('modal-changelog')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold cursor-pointer">✕</button>
@@ -739,17 +752,33 @@
 
     <script>
         // ==================== STAŁE I KONFIGURACJA ====================
-        const APP_VERSION = '1.8.4';
+        const APP_VERSION = '1.9.1';
         const ADMIN_EMAIL = 'parkujusasiada@gmail.com';
-        const DEMO_STORAGE_KEY = 'parkuju_demo_state_v2';
 
         const DEFAULT_SUPABASE_URL = 'https://zopkfvqfxxksgovhcxrc.supabase.co';
         const DEFAULT_SUPABASE_KEY = 'sb_publishable_U0xNEseKCVTqbhOVBoBIWA_l9W5I1Ro';
 
         const CHANGELOG_HISTORY = [
             {
+                version: '1.9.1',
+                label: 'Wersja 1.9.1 (Aktualna)',
+                items: [
+                    '<strong>Naprawa błędu składniowego JavaScript:</strong> Przywrócono pełne działanie przycisków logowania, motywów kolorystycznych oraz zakładek aplikacji.'
+                ]
+            },
+            {
+                version: '1.9.0',
+                label: 'Wersja 1.9.0',
+                items: [
+                    '<strong>Płatności BLIK i kalkulator kwoty za dni:</strong> Zastąpiono <em>Postaw kawę</em> płatnością BLIK na telefon (z automatycznym kopiowaniem numeru telefonu miejsca) oraz automatycznym wyliczaniem łącznej opłaty za liczbę dni rezerwacji.',
+                    '<strong>Zaznaczanie godzin dostępności bezpośrednio na Timeline:</strong> Właściciel może kliknąć lub przeciągnąć po godzinach w wierszu swojego miejsca, aby od razu opublikować wolny termin.',
+                    '<strong>Link do grupy Facebook wspólnoty:</strong> Możliwość podania adresu grupy FB przy tworzeniu bloku oraz gotowa treść ogłoszenia z linkiem do rezerwacji konkretnego miejsca.',
+                    '<strong>Powiadomienia e-mail i Switch User dla Admina:</strong> Automatyczne powiadomienia mailowe przy rezerwacji, odwołaniu i rezygnacji, przełącznik <em>Switch User</em> na koncie administratora, walidacja 9 cyfr telefonu, spójny mobilny UX oraz dokładny licznik nieprzeczytanych wiadomości.'
+                ]
+            },
+            {
                 version: '1.8.4',
-                label: 'Wersja 1.8.4 (Aktualna)',
+                label: 'Wersja 1.8.4',
                 items: [
                     '<strong>Rezerwacja wyłącznie w ramach udostępnionych slotów:</strong> Zablokowano możliwość rezerwowania nieudostępnionych dni i godzin na osi czasu oraz w formularzu rezerwacji.',
                     '<strong>Nakładanie się pasków rezerwacji na pasek dostępności:</strong> Pasek rezerwacji wyświetla się teraz bezpośrednio na pasku udostępnienia, pokazując zarówno cały udostępniony zakres, jak i zajęty wycinek.',
@@ -761,7 +790,7 @@
                 version: '1.8.3',
                 label: 'Wersja 1.8.3',
                 items: [
-                    '<strong>Przywrócenie kart miejsc pod osią czasu:</strong> Pod siatką 7-dniową ponownie widoczne są karty każdego miejsca w bloku z uwagami dojazdowymi, linkiem <em>Postaw kawę ☕</em>, przyciskiem <em>Napisz do właściciela</em> oraz listą wolnych okien do rezerwacji jednym kliknięciem.',
+                    '<strong>Przywrócenie kart miejsc pod osią czasu:</strong> Pod siatką 7-dniową ponownie widoczne są karty każdego miejsca w bloku z uwagami dojazdowymi, przyciskiem <em>Napisz do właściciela</em> oraz listą wolnych okien do rezerwacji jednym kliknięciem.',
                     '<strong>Pełna lista bloków dla Administratora:</strong> Dodano rozwijany podgląd wszystkich budynków w systemie (z kodem zaproszenia i liczbą miejsc) oraz szybkie przełączanie widoku.'
                 ]
             },
@@ -775,43 +804,20 @@
                 ]
             },
             {
-                version: '1.8.0',
-                label: 'Wersja 1.8.0',
-                items: [
-                    '<strong>Nowy 7-dniowy Resource Timeline 24h:</strong> Wiersze to miejsca postojowe, kolumny to 7 dni do przodu z podziałkami co 6h, a paski rezerwacji i udostępnień pozycjonują się procentowo w ramach doby (z automatycznym podziałem przez północ).',
-                    '<strong>Szybkie filtry i nawigacja:</strong> Przyciski <em>← Poprzednie</em>, <em>Dziś</em>, <em>Następne →</em> oraz filtry <em>Wszystkie</em>, <em>Wolne dziś</em> i <em>Moje</em>.'
-                ]
-            },
-            {
                 version: '1.7.0',
                 label: 'Wersja 1.7.0',
                 items: [
-                    '<strong>Poprawki dla iPhone (PWA):</strong> Generator PNG 512×512 px dla ikony na ekranie głównym, bezpieczne marginesy dla powiadomień oraz wygodne zamykanie okna czatu.',
-                    '<strong>Dane rezerwującego na osi czasu:</strong> Właściciel widzi telefon i e-mail sąsiada bezpośrednio na pasku rezerwacji.'
-                ]
-            },
-            {
-                version: '1.6.0',
-                label: 'Wersja 1.6.0',
-                items: [
-                    '<strong>Prywatne wątki czatu 1-na-1:</strong> Każda rozmowa jest powiązana jednocześnie z miejscem postojowym i kontem sąsiada.',
-                    '<strong>Widok globalny Administratora:</strong> Pełny podgląd bloków, miejsc i rezerwacji dla konta administratora.'
-                ]
-            },
-            {
-                version: '1.5.0',
-                label: 'Wersja 1.5.0',
-                items: [
-                    '<strong>Zmiana nazwy na „Parkuj u Sąsiada”:</strong> Nowe logo z samochodem i znakiem P, motywy kolorystyczne oraz ograniczenie widoczności Bazy/SQL wyłącznie dla administratora.'
+                    '<strong>Poprawki mobilne i iOS PWA:</strong> Dodano ikonę PNG na ekran główny iPhone’a, bezpieczne marginesy dla powiadomień oraz przycisk zamknięcia czatu.'
                 ]
             }
         ];
 
-        const SQL_SETUP_SCRIPT = `-- Pełny skrypt SQL dla Parkuj u Sąsiada (v1.8.4)
+        const SQL_SETUP_SCRIPT = `-- Pełny skrypt SQL dla Parkuj u Sąsiada (v1.9.1)
 CREATE TABLE IF NOT EXISTS buildings (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
   invite_code TEXT UNIQUE NOT NULL,
+  fb_group_url TEXT,
   created_by UUID REFERENCES auth.users(id),
   created_at TIMESTAMPTZ DEFAULT now()
 );
@@ -829,6 +835,8 @@ CREATE TABLE IF NOT EXISTS parking_spots (
   owner_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
   owner_email TEXT NOT NULL,
   owner_phone TEXT NOT NULL,
+  blik_phone TEXT,
+  daily_rate NUMERIC DEFAULT 0,
   spot_number TEXT NOT NULL,
   level_desc TEXT,
   notes TEXT,
@@ -844,6 +852,8 @@ CREATE TABLE IF NOT EXISTS availabilities (
   end_time TIMESTAMPTZ NOT NULL,
   pricing_type TEXT NOT NULL DEFAULT 'free',
   price_text TEXT DEFAULT 'Za darmo',
+  daily_rate NUMERIC DEFAULT 0,
+  blik_phone TEXT,
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
@@ -858,6 +868,7 @@ CREATE TABLE IF NOT EXISTS bookings (
   car_plate TEXT,
   start_time TIMESTAMPTZ NOT NULL,
   end_time TIMESTAMPTZ NOT NULL,
+  total_price NUMERIC DEFAULT 0,
   status TEXT NOT NULL DEFAULT 'confirmed',
   cancel_reason TEXT,
   created_at TIMESTAMPTZ DEFAULT now()
@@ -873,6 +884,13 @@ CREATE TABLE IF NOT EXISTS messages (
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
+-- Bezpieczne migracje kolumn dla istniejących baz:
+ALTER TABLE buildings ADD COLUMN IF NOT EXISTS fb_group_url TEXT;
+ALTER TABLE parking_spots ADD COLUMN IF NOT EXISTS blik_phone TEXT;
+ALTER TABLE parking_spots ADD COLUMN IF NOT EXISTS daily_rate NUMERIC DEFAULT 0;
+ALTER TABLE availabilities ADD COLUMN IF NOT EXISTS daily_rate NUMERIC DEFAULT 0;
+ALTER TABLE availabilities ADD COLUMN IF NOT EXISTS blik_phone TEXT;
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS total_price NUMERIC DEFAULT 0;
 ALTER TABLE messages ADD COLUMN IF NOT EXISTS neighbor_id UUID REFERENCES auth.users(id) ON DELETE CASCADE;
 
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
@@ -943,10 +961,11 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
 
         // ==================== STAN GLOBALNY ====================
         let supabaseClient = null;
-        let isDemoMode = false;
+        let authUser = null;
         let currentUser = null;
         let pendingOtpEmail = '';
         let pendingInviteCode = null;
+        let pendingReserveSpotId = null;
         let activeTab = 'timeline';
         let timelineStartDate = startOfDay(new Date());
         let timelineFilter = 'all';
@@ -964,6 +983,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
         let activeChatSpotId = null;
         let activeChatNeighborId = null;
         let chatPollTimer = null;
+        let timelineDragState = null;
 
         // ==================== INICJALIZACJA APLIKACJI ====================
         window.addEventListener('DOMContentLoaded', async () => {
@@ -974,8 +994,12 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
 
             const params = new URLSearchParams(window.location.search);
             const blokParam = params.get('blok');
+            const spotParam = params.get('miejsce');
             if (blokParam) {
                 pendingInviteCode = blokParam.trim().toUpperCase();
+            }
+            if (spotParam) {
+                pendingReserveSpotId = spotParam.trim();
             }
 
             initSupabaseClient();
@@ -985,7 +1009,8 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                 try {
                     const { data: { session } } = await supabaseClient.auth.getSession();
                     if (session && session.user) {
-                        currentUser = { id: session.user.id, email: session.user.email };
+                        authUser = { id: session.user.id, email: session.user.email };
+                        currentUser = { ...authUser };
                         await onUserAuthenticated();
                     }
                 } catch (err) {
@@ -997,6 +1022,12 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
         window.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 closeChatDrawer();
+            }
+        });
+
+        window.addEventListener('pointerup', (e) => {
+            if (timelineDragState) {
+                finishTimelineHourSelection(e);
             }
         });
 
@@ -1141,6 +1172,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                 return;
             }
 
+            titleEl.textContent = 'Zaloguj się do swojego bloku';
             if (supabaseClient) {
                 try {
                     const { data } = await supabaseClient
@@ -1149,16 +1181,14 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                         .eq('invite_code', pendingInviteCode)
                         .maybeSingle();
                     if (data && data.name) {
-                        titleEl.textContent = `Witamy, logujesz się do bloku ${data.name}`;
-                        subEl.textContent = `Po wpisaniu kodu e-mail automatycznie dołączysz do sąsiadów z budynku ${data.name}.`;
+                        subEl.textContent = `Budynek: ${data.name}. Po wpisaniu kodu e-mail automatycznie dołączysz do sąsiadów.`;
                         return;
                     }
                 } catch (e) {
                     console.warn(e);
                 }
             }
-            titleEl.textContent = `Witamy, logujesz się do bloku (${pendingInviteCode})`;
-            subEl.textContent = 'Wpisz swój e-mail, aby otrzymać kod dostępu do miejsc w tym budynku.';
+            subEl.textContent = `Kod zaproszenia: ${pendingInviteCode}. Wpisz swój e-mail, aby otrzymać jednorazowy kod dostępu.`;
         }
 
         // ==================== AUTORYZACJA OTP SUPABASE ====================
@@ -1169,7 +1199,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             if (!email) return;
 
             if (!supabaseClient) {
-                showToast('Brak połączenia z bazą. Uruchom Tryb Demo.', 'error');
+                showToast('Brak połączenia z bazą Supabase.', 'error');
                 return;
             }
 
@@ -1226,7 +1256,8 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                     authData = signupData;
                 }
 
-                currentUser = { id: authData.user.id, email: authData.user.email };
+                authUser = { id: authData.user.id, email: authData.user.email };
+                currentUser = { ...authUser };
                 showToast('Zalogowano pomyślnie!', 'success');
                 await onUserAuthenticated();
             } catch (err) {
@@ -1244,10 +1275,10 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
         }
 
         async function handleLogout() {
-            if (!isDemoMode && supabaseClient) {
+            if (supabaseClient) {
                 await supabaseClient.auth.signOut();
             }
-            isDemoMode = false;
+            authUser = null;
             currentUser = null;
             activeBuildingId = null;
             if (chatPollTimer) clearInterval(chatPollTimer);
@@ -1263,6 +1294,10 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             resetOtpStep();
             await checkInviteCodeContext();
             showToast('Wylogowano pomyślnie.', 'info');
+        }
+
+        function isRealAdminSession() {
+            return authUser && (authUser.email || '').toLowerCase() === ADMIN_EMAIL;
         }
 
         function isAdminUser() {
@@ -1282,228 +1317,108 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
 
             const dbBtn = document.getElementById('btn-db-config');
             const adminBanner = document.getElementById('admin-banner');
-            const demoBanner = document.getElementById('demo-banner');
 
-            if (isAdminUser()) {
+            if (isRealAdminSession()) {
                 dbBtn.classList.remove('hidden');
                 dbBtn.classList.add('flex');
                 adminBanner.classList.remove('hidden');
-                document.getElementById('header-user-status').textContent = `${currentUser.email} (Admin)`;
             } else {
                 dbBtn.classList.add('hidden');
                 dbBtn.classList.remove('flex');
                 adminBanner.classList.add('hidden');
-                document.getElementById('header-user-status').textContent = isDemoMode ? 'Tryb Demo (Lokalny)' : currentUser.email;
             }
 
-            demoBanner.classList.toggle('hidden', !isDemoMode);
+            updateHeaderUserStatus();
 
-            if (pendingInviteCode && !isDemoMode) {
+            if (pendingInviteCode) {
                 await joinBuildingWithInviteCodeSilent(pendingInviteCode);
             }
 
             await refreshAllData();
 
+            if (pendingReserveSpotId) {
+                const targetSpot = state.spots.find(s => s.id === pendingReserveSpotId);
+                if (targetSpot) {
+                    activeBuildingId = targetSpot.building_id;
+                    renderBuildingSelector();
+                    renderTimeline();
+                    const spotBooks = state.bookings.filter(b => b.spot_id === targetSpot.id && b.status !== 'cancelled');
+                    const spotAvails = state.availabilities.filter(a => a.spot_id === targetSpot.id);
+                    const nowMs = Date.now();
+                    for (const a of spotAvails) {
+                        const freeIv = getFreeAvailabilityIntervals(a, spotBooks).find(iv => iv.end > nowMs);
+                        if (freeIv && targetSpot.owner_id !== currentUser.id) {
+                            openBookingModal(targetSpot.id, a.id, new Date(Math.max(freeIv.start, nowMs)).toISOString(), new Date(freeIv.end).toISOString());
+                            break;
+                        }
+                    }
+                }
+                pendingReserveSpotId = null;
+            }
+
             if (chatPollTimer) clearInterval(chatPollTimer);
             chatPollTimer = setInterval(() => {
-                if (!isDemoMode && currentUser) refreshMessagesOnly();
+                if (currentUser) refreshMessagesOnly();
             }, 8000);
         }
 
-        // ==================== TRYB DEMO ====================
-        function buildDefaultDemoState() {
-            const now = new Date();
-            const d0 = startOfDay(now);
-            const addH = (base, hours) => new Date(base.getTime() + hours * 3600000).toISOString();
-
-            const bId = 'demo-building-1';
-            const meId = 'demo-user-me';
-            const neighbor1 = 'demo-user-anna';
-            const neighbor2 = 'demo-user-marek';
-
-            return {
-                buildings: [
-                    { id: bId, name: 'ul. Zauchy 7 (Demo)', invite_code: 'ZAUCHY7-DEMO', created_by: meId }
-                ],
-                spots: [
-                    {
-                        id: 'demo-spot-1',
-                        building_id: bId,
-                        owner_id: neighbor1,
-                        owner_email: 'anna.nowak@sasiad.pl',
-                        owner_phone: '501 234 567',
-                        spot_number: 'G-12',
-                        level_desc: 'Poziom -1',
-                        notes: 'Blisko windy klatki B',
-                        default_price_info: 'Za darmo lub kawa ☕',
-                        coffee_link: 'https://buycoffee.to'
-                    },
-                    {
-                        id: 'demo-spot-2',
-                        building_id: bId,
-                        owner_id: meId,
-                        owner_email: 'ty@sasiad.pl',
-                        owner_phone: '602 345 678',
-                        spot_number: 'G-24',
-                        level_desc: 'Poziom -1',
-                        notes: 'Szerokie miejsce przy filarze',
-                        default_price_info: 'Za darmo',
-                        coffee_link: 'https://buycoffee.to'
-                    },
-                    {
-                        id: 'demo-spot-3',
-                        building_id: bId,
-                        owner_id: neighbor2,
-                        owner_email: 'marek.k@sasiad.pl',
-                        owner_phone: '509 876 543',
-                        spot_number: 'Z-05',
-                        level_desc: 'Naziemne (szlaban)',
-                        notes: 'Wjazd od strony placu zabaw',
-                        default_price_info: 'Kawa ☕',
-                        coffee_link: ''
-                    }
-                ],
-                availabilities: [
-                    {
-                        id: 'demo-avail-1',
-                        spot_id: 'demo-spot-1',
-                        start_time: addH(d0, 8),
-                        end_time: addH(d0, 20),
-                        pricing_type: 'coffee',
-                        price_text: 'Za kawę ☕'
-                    },
-                    {
-                        id: 'demo-avail-2',
-                        spot_id: 'demo-spot-1',
-                        start_time: addH(d0, 32),
-                        end_time: addH(d0, 44),
-                        pricing_type: 'free',
-                        price_text: 'Za darmo'
-                    },
-                    {
-                        id: 'demo-avail-3',
-                        spot_id: 'demo-spot-2',
-                        start_time: addH(d0, 9),
-                        end_time: addH(d0, 18),
-                        pricing_type: 'free',
-                        price_text: 'Za darmo'
-                    },
-                    {
-                        id: 'demo-avail-4',
-                        spot_id: 'demo-spot-3',
-                        start_time: addH(d0, 14),
-                        end_time: addH(d0, 34),
-                        pricing_type: 'free',
-                        price_text: 'Za darmo'
-                    }
-                ],
-                bookings: [
-                    {
-                        id: 'demo-book-1',
-                        spot_id: 'demo-spot-2',
-                        availability_id: 'demo-avail-3',
-                        renter_id: neighbor1,
-                        renter_email: 'anna.nowak@sasiad.pl',
-                        renter_name: 'Ania z m. 8',
-                        renter_phone: '501 234 567',
-                        car_plate: 'KR 8821A',
-                        start_time: addH(d0, 10),
-                        end_time: addH(d0, 14),
-                        status: 'confirmed'
-                    }
-                ],
-                messages: [
-                    {
-                        id: 'demo-msg-1',
-                        spot_id: 'demo-spot-2',
-                        neighbor_id: neighbor1,
-                        sender_id: neighbor1,
-                        sender_email: 'anna.nowak@sasiad.pl',
-                        content: 'Cześć! Zarezerwowałam Twoje miejsce G-24 dziś od 10:00 do 14:00 dla mojego taty. Dziękuję!',
-                        created_at: new Date(Date.now() - 1200000).toISOString()
-                    }
-                ]
-            };
-        }
-
-        async function enterDemoMode() {
-            isDemoMode = true;
-            currentUser = { id: 'demo-user-me', email: 'ty@sasiad.pl' };
-            try {
-                const raw = localStorage.getItem(DEMO_STORAGE_KEY);
-                state = raw ? JSON.parse(raw) : buildDefaultDemoState();
-            } catch (e) {
-                state = buildDefaultDemoState();
+        function updateHeaderUserStatus() {
+            const el = document.getElementById('header-user-status');
+            if (!currentUser) {
+                el.textContent = 'Połączono z bazą';
+                return;
             }
-            saveDemoState();
-            await onUserAuthenticated();
-            showToast('Uruchomiono Tryb Demo!', 'success');
-        }
-
-        function saveDemoState() {
-            if (!isDemoMode) return;
-            try {
-                localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(state));
-            } catch (e) {
-                console.warn(e);
+            if (isRealAdminSession() && currentUser.id !== authUser.id) {
+                el.textContent = `Podgląd jako: ${currentUser.email}`;
+            } else if (isRealAdminSession()) {
+                el.textContent = `${currentUser.email} (Admin)`;
+            } else {
+                el.textContent = currentUser.email;
             }
-        }
-
-        async function resetDemoData() {
-            state = buildDefaultDemoState();
-            saveDemoState();
-            await refreshAllData();
-            showToast('Przywrócono domyślne dane demo.', 'info');
         }
 
         // ==================== POBIERANIE I SYNCHRONIZACJA DANYCH ====================
         async function refreshAllData() {
-            if (!currentUser) return;
+            if (!currentUser || !supabaseClient) return;
 
-            if (!isDemoMode && supabaseClient) {
-                try {
-                    let buildingsList = [];
-                    if (isAdminUser()) {
-                        const { data, error } = await supabaseClient.from('buildings').select('*').order('created_at', { ascending: false });
-                        if (error) throw error;
-                        buildingsList = data || [];
-                    } else {
-                        const { data: memData, error: memErr } = await supabaseClient
-                            .from('building_members')
-                            .select('building_id, buildings(*)')
-                            .eq('user_id', currentUser.id);
-                        if (memErr) throw memErr;
-                        buildingsList = (memData || []).map(m => m.buildings).filter(Boolean);
-                    }
-
-                    state.buildings = buildingsList;
-
-                    if (!activeBuildingId || !state.buildings.some(b => b.id === activeBuildingId)) {
-                        const invited = pendingInviteCode
-                            ? state.buildings.find(b => b.invite_code === pendingInviteCode)
-                            : null;
-                        activeBuildingId = invited ? invited.id : (state.buildings[0]?.id || null);
-                    }
-
-                    const [spotsRes, availRes, bookRes, msgRes] = await Promise.all([
-                        supabaseClient.from('parking_spots').select('*').order('spot_number', { ascending: true }),
-                        supabaseClient.from('availabilities').select('*').order('start_time', { ascending: true }),
-                        supabaseClient.from('bookings').select('*').order('start_time', { ascending: true }),
-                        supabaseClient.from('messages').select('*').order('created_at', { ascending: true })
-                    ]);
-
-                    state.spots = spotsRes.data || [];
-                    state.availabilities = availRes.data || [];
-                    state.bookings = bookRes.data || [];
-                    state.messages = msgRes.data || [];
-                } catch (err) {
-                    console.error('Błąd synchronizacji Supabase:', err);
-                    showToast('Błąd pobierania danych: ' + (err.message || ''), 'error');
+            try {
+                let buildingsList = [];
+                if (isRealAdminSession() && currentUser.id === authUser.id) {
+                    const { data, error } = await supabaseClient.from('buildings').select('*').order('created_at', { ascending: false });
+                    if (error) throw error;
+                    buildingsList = data || [];
+                } else {
+                    const { data: memData, error: memErr } = await supabaseClient
+                        .from('building_members')
+                        .select('building_id, buildings(*)')
+                        .eq('user_id', currentUser.id);
+                    if (memErr) throw memErr;
+                    buildingsList = (memData || []).map(m => m.buildings).filter(Boolean);
                 }
-            } else {
+
+                state.buildings = buildingsList;
+
                 if (!activeBuildingId || !state.buildings.some(b => b.id === activeBuildingId)) {
-                    activeBuildingId = state.buildings[0]?.id || null;
+                    const invited = pendingInviteCode
+                        ? state.buildings.find(b => b.invite_code === pendingInviteCode)
+                        : null;
+                    activeBuildingId = invited ? invited.id : (state.buildings[0]?.id || null);
                 }
+
+                const [spotsRes, availRes, bookRes, msgRes] = await Promise.all([
+                    supabaseClient.from('parking_spots').select('*').order('spot_number', { ascending: true }),
+                    supabaseClient.from('availabilities').select('*').order('start_time', { ascending: true }),
+                    supabaseClient.from('bookings').select('*').order('start_time', { ascending: true }),
+                    supabaseClient.from('messages').select('*').order('created_at', { ascending: true })
+                ]);
+
+                state.spots = spotsRes.data || [];
+                state.availabilities = availRes.data || [];
+                state.bookings = bookRes.data || [];
+                state.messages = msgRes.data || [];
+            } catch (err) {
+                console.error('Błąd synchronizacji Supabase:', err);
+                showToast('Błąd pobierania danych: ' + (err.message || ''), 'error');
             }
 
             renderBuildingSelector();
@@ -1515,7 +1430,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
         }
 
         async function refreshMessagesOnly() {
-            if (isDemoMode || !supabaseClient || !currentUser) return;
+            if (!supabaseClient || !currentUser) return;
             try {
                 const { data } = await supabaseClient.from('messages').select('*').order('created_at', { ascending: true });
                 if (data) {
@@ -1532,10 +1447,29 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
         }
 
         function renderAdminStats() {
-            if (!isAdminUser()) return;
+            if (!isRealAdminSession()) return;
             const activeBookings = state.bookings.filter(b => b.status !== 'cancelled').length;
             document.getElementById('admin-global-stats').textContent =
                 `Bloki: ${state.buildings.length} | Miejsca: ${state.spots.length} | Aktywne rezerwacje: ${activeBookings}`;
+
+            const userMap = new Map();
+            userMap.set(authUser.id, `${authUser.email} (Administrator)`);
+            state.spots.forEach(s => {
+                if (s.owner_id && s.owner_email) userMap.set(s.owner_id, s.owner_email);
+            });
+            state.bookings.forEach(b => {
+                if (b.renter_id && b.renter_email) userMap.set(b.renter_id, b.renter_email);
+            });
+            state.messages.forEach(m => {
+                if (m.sender_id && m.sender_email) userMap.set(m.sender_id, m.sender_email);
+            });
+
+            const switchSel = document.getElementById('admin-switch-user-select');
+            if (switchSel) {
+                switchSel.innerHTML = Array.from(userMap.entries()).map(([id, label]) =>
+                    `<option value="${id}" class="text-slate-900" ${id === currentUser.id ? 'selected' : ''}>${escapeHtml(label)}</option>`
+                ).join('');
+            }
 
             const overview = document.getElementById('admin-buildings-overview');
             if (overview) {
@@ -1551,6 +1485,22 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             }
         }
 
+        async function handleAdminSwitchUser(selectedUserId) {
+            if (!isRealAdminSession()) return;
+            if (selectedUserId === authUser.id) {
+                currentUser = { ...authUser };
+            } else {
+                const spotMatch = state.spots.find(s => s.owner_id === selectedUserId);
+                const bookMatch = state.bookings.find(b => b.renter_id === selectedUserId);
+                const msgMatch = state.messages.find(m => m.sender_id === selectedUserId);
+                const email = spotMatch?.owner_email || bookMatch?.renter_email || msgMatch?.sender_email || 'uzytkownik@sasiad.pl';
+                currentUser = { id: selectedUserId, email };
+            }
+            updateHeaderUserStatus();
+            await refreshAllData();
+            showToast(`Przełączono widok na: ${currentUser.email}`, 'info');
+        }
+
         function toggleAdminBuildingsOverview() {
             const el = document.getElementById('admin-buildings-overview');
             if (el) el.classList.toggle('hidden');
@@ -1560,6 +1510,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
         function renderBuildingSelector() {
             const sel = document.getElementById('building-selector');
             const inviteBar = document.getElementById('building-invite-bar');
+            const fbLinkEl = document.getElementById('active-building-fb-link');
 
             if (state.buildings.length === 0) {
                 sel.innerHTML = '<option value="">-- Brak przypisanego bloku (Dodaj lub wpisz kod) --</option>';
@@ -1574,6 +1525,12 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             const activeB = state.buildings.find(b => b.id === activeBuildingId);
             if (activeB) {
                 document.getElementById('active-building-code').textContent = activeB.invite_code;
+                if (activeB.fb_group_url) {
+                    fbLinkEl.href = activeB.fb_group_url;
+                    fbLinkEl.classList.remove('hidden');
+                } else {
+                    fbLinkEl.classList.add('hidden');
+                }
                 inviteBar.classList.remove('hidden');
             } else {
                 inviteBar.classList.add('hidden');
@@ -1600,6 +1557,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
         async function handleCreateBuilding(e) {
             e.preventDefault();
             const rawName = document.getElementById('new-building-name').value.trim();
+            const fbGroupUrl = document.getElementById('new-building-fb-url').value.trim();
             if (!rawName) return;
 
             const normNew = normalizeBuildingName(rawName);
@@ -1607,7 +1565,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             dupBox.classList.add('hidden');
 
             let existing = state.buildings.find(b => normalizeBuildingName(b.name) === normNew);
-            if (!existing && !isDemoMode && supabaseClient) {
+            if (!existing && supabaseClient) {
                 const { data: allB } = await supabaseClient.from('buildings').select('*');
                 existing = (allB || []).find(b => normalizeBuildingName(b.name) === normNew);
             }
@@ -1619,7 +1577,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                     <p>Zamiast tworzyć osobny duplikat, dołącz do sąsiadów z tego budynku:</p>
                     <div class="flex flex-wrap gap-2 pt-1">
                         <button type="button" onclick="joinExistingFromDuplicate('${existing.id}', '${escapeHtml(existing.invite_code)}')" class="px-3 py-1.5 rounded-xl btn-accent font-bold">Dołącz do tego bloku</button>
-                        <button type="button" onclick="copyTextToClipboard('${inviteUrl}')" class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 font-bold">Kopiuj link zaproszenia</button>
+                        <button type="button" onclick="copyTextToClipboard('${inviteUrl}', 'Skopiowano link zaproszenia!')" class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 font-bold">Kopiuj link zaproszenia</button>
                     </div>
                 `;
                 dupBox.classList.remove('hidden');
@@ -1629,22 +1587,15 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             const codePrefix = rawName.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || 'BLOK';
             const inviteCode = `${codePrefix}-${Math.floor(100 + Math.random() * 900)}`;
 
-            if (isDemoMode) {
-                const newB = { id: 'demo-b-' + Date.now(), name: rawName, invite_code: inviteCode, created_by: currentUser.id };
-                state.buildings.push(newB);
-                activeBuildingId = newB.id;
-                saveDemoState();
-                closeModal('modal-create-building');
-                document.getElementById('new-building-name').value = '';
-                await refreshAllData();
-                showToast(`Utworzono blok ${rawName}!`, 'success');
-                return;
-            }
-
             try {
                 const { data: created, error } = await supabaseClient
                     .from('buildings')
-                    .insert({ name: rawName, invite_code: inviteCode, created_by: currentUser.id })
+                    .insert({
+                        name: rawName,
+                        invite_code: inviteCode,
+                        fb_group_url: fbGroupUrl || null,
+                        created_by: authUser.id
+                    })
                     .select()
                     .single();
                 if (error) throw error;
@@ -1656,6 +1607,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                 activeBuildingId = created.id;
                 closeModal('modal-create-building');
                 document.getElementById('new-building-name').value = '';
+                document.getElementById('new-building-fb-url').value = '';
                 await refreshAllData();
                 showToast(`Utworzono blok ${rawName} (kod: ${inviteCode})!`, 'success');
             } catch (err) {
@@ -1664,7 +1616,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
         }
 
         async function joinExistingFromDuplicate(buildingId, inviteCode) {
-            if (!isDemoMode && supabaseClient) {
+            if (supabaseClient) {
                 await supabaseClient.from('building_members').upsert({ building_id: buildingId, user_id: currentUser.id });
             }
             activeBuildingId = buildingId;
@@ -1678,19 +1630,6 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             e.preventDefault();
             const code = document.getElementById('join-building-code').value.trim().toUpperCase();
             if (!code) return;
-
-            if (isDemoMode) {
-                const found = state.buildings.find(b => b.invite_code.toUpperCase() === code);
-                if (!found) {
-                    showToast('Nie znaleziono bloku o tym kodzie w trybie demo.', 'error');
-                    return;
-                }
-                activeBuildingId = found.id;
-                closeModal('modal-join-building');
-                await refreshAllData();
-                showToast(`Przełączono na blok ${found.name}!`, 'success');
-                return;
-            }
 
             const ok = await joinBuildingWithInviteCodeSilent(code);
             if (ok) {
@@ -1728,20 +1667,20 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             const activeB = state.buildings.find(b => b.id === activeBuildingId);
             if (!activeB) return;
             const url = `${window.location.origin}${window.location.pathname}?blok=${encodeURIComponent(activeB.invite_code)}`;
-            copyTextToClipboard(url);
+            copyTextToClipboard(url, 'Skopiowano link zaproszenia dla sąsiadów!');
         }
 
-        function copyTextToClipboard(text) {
+        function copyTextToClipboard(text, toastMsg = 'Skopiowano do schowka!') {
             const temp = document.createElement('textarea');
             temp.value = text;
             document.body.appendChild(temp);
             temp.select();
             document.execCommand('copy');
             document.body.removeChild(temp);
-            showToast('Skopiowano link zaproszenia dla sąsiadów!', 'success');
+            showToast(toastMsg, 'success');
         }
 
-        // ==================== RESOURCE TIMELINE (7 DNI, PASKI 24H) + KARTY MIEJSC ====================
+        // ==================== RESOURCE TIMELINE (7 DNI, PASKI 24H + INTERAKTYWNE ZAZNACZANIE GODZIN) ====================
         function shiftTimelineDays(days) {
             timelineStartDate = new Date(timelineStartDate.getTime() + days * 86400000);
             renderTimeline();
@@ -1789,6 +1728,78 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                 freePieces.push({ start: cursor, end: aEnd });
             }
             return freePieces;
+        }
+
+        function getHourFromCellEvent(e, cellEl) {
+            const rect = cellEl.getBoundingClientRect();
+            const relX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+            return Math.min(23, Math.floor((relX / rect.width) * 24));
+        }
+
+        function handleOwnerCellPointerDown(e, spotId, isoDate, cellEl) {
+            if (e.button !== undefined && e.button !== 0) return;
+            const hour = getHourFromCellEvent(e, cellEl);
+            timelineDragState = {
+                spotId,
+                startIsoDate: isoDate,
+                startHour: hour,
+                endIsoDate: isoDate,
+                endHour: hour,
+                cellEl
+            };
+            updateOwnerCellSelectionPreview();
+        }
+
+        function handleOwnerCellPointerMove(e, spotId, isoDate, cellEl) {
+            if (!timelineDragState || timelineDragState.spotId !== spotId) return;
+            const hour = getHourFromCellEvent(e, cellEl);
+            timelineDragState.endIsoDate = isoDate;
+            timelineDragState.endHour = hour;
+            updateOwnerCellSelectionPreview();
+        }
+
+        function updateOwnerCellSelectionPreview() {
+            document.querySelectorAll('.owner-drag-preview').forEach(el => el.remove());
+            if (!timelineDragState) return;
+
+            const { spotId, startIsoDate, startHour, endIsoDate, endHour } = timelineDragState;
+            const t1 = new Date(`${startIsoDate}T${String(startHour).padStart(2, '0')}:00:00`).getTime();
+            const t2 = new Date(`${endIsoDate}T${String(endHour).padStart(2, '0')}:00:00`).getTime();
+            const minTs = Math.min(t1, t2);
+            const maxTs = Math.max(t1, t2) + 3600000;
+
+            document.querySelectorAll(`[data-owner-spot="${spotId}"]`).forEach(cell => {
+                const cellDate = cell.getAttribute('data-cell-date');
+                const dayStart = new Date(`${cellDate}T00:00:00`).getTime();
+                const dayEnd = dayStart + 86400000;
+                if (maxTs <= dayStart || minTs >= dayEnd) return;
+
+                const s = Math.max(minTs, dayStart);
+                const e = Math.min(maxTs, dayEnd);
+                const leftPct = ((s - dayStart) / 86400000) * 100;
+                const widthPct = ((e - s) / 86400000) * 100;
+
+                const preview = document.createElement('div');
+                preview.className = 'owner-drag-preview absolute top-2 bottom-2 rounded-xl btn-accent opacity-80 pointer-events-none z-30 flex items-center justify-center text-[10px] font-extrabold shadow-md';
+                preview.style.left = `${leftPct}%`;
+                preview.style.width = `${widthPct}%`;
+                preview.textContent = `${formatHourMin(new Date(s))}–${formatHourMin(new Date(e))}`;
+                cell.appendChild(preview);
+            });
+        }
+
+        function finishTimelineHourSelection() {
+            if (!timelineDragState) return;
+            const { spotId, startIsoDate, startHour, endIsoDate, endHour } = timelineDragState;
+            timelineDragState = null;
+            document.querySelectorAll('.owner-drag-preview').forEach(el => el.remove());
+
+            const t1 = new Date(`${startIsoDate}T${String(startHour).padStart(2, '0')}:00:00`).getTime();
+            const t2 = new Date(`${endIsoDate}T${String(endHour).padStart(2, '0')}:00:00`).getTime();
+            const minDate = new Date(Math.min(t1, t2));
+            const maxDate = new Date(Math.max(t1, t2) + 3600000);
+
+            openAvailabilityModalWithRange(spotId, minDate, maxDate);
         }
 
         function renderTimeline() {
@@ -1846,7 +1857,6 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             const dayNames = ['Nd', 'Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb'];
             const todayStr = formatDateEU(new Date());
 
-            // Nagłówek siatki (CSS Grid: lewa kolumna sticky + 7 kolumn dni)
             let html = `<div class="timeline-scroll"><div class="min-w-[980px]">`;
             html += `<div class="grid grid-cols-[120px_repeat(7,minmax(122px,1fr))] sm:grid-cols-[175px_repeat(7,minmax(130px,1fr))] border-b border-slate-200 bg-slate-50">`;
             html += `
@@ -1872,7 +1882,6 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             });
             html += `</div>`;
 
-            // Wiersze miejsc postojowych
             spots.forEach(spot => {
                 const isMySpot = spot.owner_id === currentUser.id;
                 const spotAvails = state.availabilities.filter(a => a.spot_id === spot.id);
@@ -1880,7 +1889,6 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
 
                 html += `<div class="grid grid-cols-[120px_repeat(7,minmax(122px,1fr))] sm:grid-cols-[175px_repeat(7,minmax(130px,1fr))] border-b border-slate-200 last:border-b-0 hover:bg-slate-50/40 transition">`;
 
-                // Przyklejona lewa kolumna z numerem miejsca i właścicielem
                 html += `
                     <div class="sticky-col bg-white p-2.5 sm:p-3 border-r border-slate-200 flex flex-col justify-between gap-1">
                         <div>
@@ -1897,7 +1905,6 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                             </button>` : ''}
                     </div>`;
 
-                // 7 komórek dni
                 days.forEach(d => {
                     const dayStartMs = d.getTime();
                     const dayEndMs = dayStartMs + 86400000;
@@ -1907,7 +1914,6 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
 
                     let barsHtml = '';
 
-                    // 1. Bazowe paski dostępności (wyświetlane w pełnym zakresie udostępnienia; po kliknięciu podpowiadają wolny wycinek)
                     spotAvails.forEach(avail => {
                         const aStart = new Date(avail.start_time).getTime();
                         const aEnd = new Date(avail.end_time).getTime();
@@ -1929,15 +1935,15 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
 
                         barsHtml += `
                             <button type="button"
+                                onpointerdown="event.stopPropagation()"
                                 onclick="event.stopPropagation(); ${isMySpot ? `openAvailabilityModal('${spot.id}', '${avail.id}')` : (hasFreeTime ? `openBookingModal('${spot.id}', '${avail.id}', '${clickStartIso}', '${clickEndIso}')` : `showToast('Wszystkie godziny w tym oknie są już zarezerwowane.', 'info')`)}"
                                 style="left: ${leftPct.toFixed(2)}%; width: ${widthPct.toFixed(2)}%;"
-                                title="${isMySpot ? `Twoje udostępnienie: ${labelTime} (kliknij, aby edytować)` : (hasFreeTime ? `Udostępnione: ${labelTime} (${escapeHtml(avail.price_text || 'Za darmo')}) – kliknij, aby zarezerwować` : `Udostępnione: ${labelTime} (w pełni zarezerwowane)`)}"
+                                title="${isMySpot ? `Twoje udostępnienie: ${labelTime} (kliknij, aby edytować)` : (hasFreeTime ? `Udostępnione: ${labelTime} (${escapeHtml(formatRateLabel(avail, spot))}) – kliknij, aby zarezerwować` : `Udostępnione: ${labelTime} (w pełni zarezerwowane)`)}"
                                 class="absolute top-3 bottom-3 rounded-xl badge-accent border-dashed px-2 flex items-start pt-1 overflow-hidden shadow-2xs transition cursor-pointer z-10 hover:brightness-95">
                                 <span class="text-[10px] font-extrabold truncate">${hasFreeTime ? `Wolne ${labelTime}` : `Udost. ${labelTime}`}</span>
                             </button>`;
                     });
 
-                    // 2. Paski rezerwacji nakładające się bezpośrednio na pasek dostępności
                     spotBookings.forEach(book => {
                         const bStart = new Date(book.start_time).getTime();
                         const bEnd = new Date(book.end_time).getTime();
@@ -1973,6 +1979,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
 
                         barsHtml += `
                             <button type="button"
+                                onpointerdown="event.stopPropagation()"
                                 onclick="event.stopPropagation(); openBookingDetailsModal('${book.id}')"
                                 style="left: ${leftPct.toFixed(2)}%; width: ${widthPct.toFixed(2)}%;"
                                 title="${escapeHtml(tooltip)}"
@@ -1981,11 +1988,15 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                             </button>`;
                     });
 
+                    const ownerPointerHandlers = isMySpot
+                        ? `data-owner-spot="${spot.id}" data-cell-date="${isoDate}" onpointerdown="handleOwnerCellPointerDown(event, '${spot.id}', '${isoDate}', this)" onpointermove="handleOwnerCellPointerMove(event, '${spot.id}', '${isoDate}', this)"`
+                        : `onclick="handleEmptyDayCellClick('${spot.id}', '${isoDate}')"`;
+
                     html += `
-                        <div onclick="handleEmptyDayCellClick('${spot.id}', '${isoDate}')"
+                        <div ${ownerPointerHandlers}
                             style="${isToday ? 'background-color: color-mix(in srgb, var(--accent-soft) 40%, transparent);' : ''}"
-                            class="relative h-20 border-r border-slate-200 last:border-r-0 day-cell-guides hover:bg-slate-100/70 transition cursor-pointer"
-                            title="${isMySpot ? `Kliknij, aby udostępnić miejsce ${escapeHtml(spot.spot_number)} w dniu ${dateStr}` : `Miejsce ${escapeHtml(spot.spot_number)} (${dateStr}) – kliknij zielony pasek dostępności, aby zarezerwować`}">
+                            class="relative h-20 border-r border-slate-200 last:border-r-0 day-cell-guides hover:bg-slate-100/70 transition cursor-pointer select-none"
+                            title="${isMySpot ? `Kliknij lub przeciągnij po godzinach, aby udostępnić miejsce ${escapeHtml(spot.spot_number)} (${dateStr})` : `Miejsce ${escapeHtml(spot.spot_number)} (${dateStr}) – kliknij zielony pasek dostępności, aby zarezerwować`}">
                             ${barsHtml}
                         </div>`;
                 });
@@ -2002,6 +2013,8 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                 const spotBookings = state.bookings.filter(b => b.spot_id === spot.id && b.status !== 'cancelled');
                 const spotAvails = state.availabilities.filter(a => a.spot_id === spot.id);
                 const nowMs = Date.now();
+                const dailyRate = Number(spot.daily_rate || 0);
+                const blikPhone = spot.blik_phone || '';
 
                 const upcomingFree = [];
                 spotAvails.forEach(a => {
@@ -2011,7 +2024,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                                 availId: a.id,
                                 start: Math.max(iv.start, nowMs),
                                 end: iv.end,
-                                price: a.price_text || spot.default_price_info || 'Za darmo'
+                                rateLabel: formatRateLabel(a, spot)
                             });
                         }
                     });
@@ -2029,7 +2042,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                                     </div>
                                     <p class="text-xs text-slate-500 mt-0.5">Właściciel: <strong>${escapeHtml(spot.owner_email)}</strong></p>
                                 </div>
-                                <span class="px-2.5 py-1 rounded-xl badge-accent text-[11px] font-extrabold shrink-0">${escapeHtml(spot.default_price_info || 'Za darmo')}</span>
+                                <span class="px-2.5 py-1 rounded-xl badge-accent text-[11px] font-extrabold shrink-0">${dailyRate > 0 ? `${dailyRate} zł / dzień` : 'Za darmo'}</span>
                             </div>
 
                             ${spot.notes ? `<p class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100">ℹ️ ${escapeHtml(spot.notes)}</p>` : ''}
@@ -2058,10 +2071,10 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                                 <button type="button" onclick="openAvailabilityModal('${spot.id}')" class="flex-1 py-2 px-3 rounded-xl btn-accent text-xs font-extrabold cursor-pointer">
                                     + Dodaj wolny termin
                                 </button>`}
-                            ${spot.coffee_link ? `
-                                <a href="${escapeHtml(spot.coffee_link)}" target="_blank" rel="noopener" class="py-2 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold">
-                                    ☕ Postaw kawę
-                                </a>` : ''}
+                            ${blikPhone ? `
+                                <button type="button" onclick="copyTextToClipboard('${escapeHtml(blikPhone)}', 'Skopiowano numer BLIK: ${escapeHtml(blikPhone)}')" class="py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold cursor-pointer">
+                                    📱 BLIK: ${escapeHtml(blikPhone)}
+                                </button>` : ''}
                         </div>
                     </div>`;
             }).join('');
@@ -2070,11 +2083,6 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
         function handleEmptyDayCellClick(spotId, isoDate) {
             const spot = state.spots.find(s => s.id === spotId);
             if (!spot) return;
-
-            if (spot.owner_id === currentUser.id) {
-                openAvailabilityModal(spotId, null, isoDate);
-                return;
-            }
 
             const dayStartMs = new Date(`${isoDate}T00:00:00`).getTime();
             const dayEndMs = dayStartMs + 86400000;
@@ -2095,7 +2103,62 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             showToast('Ten termin nie został udostępniony przez właściciela. Wybierz oznaczony pasek dostępności.', 'info');
         }
 
-        // ==================== REZERWACJE ====================
+        // ==================== REZERWACJE + KALKULATOR KWOTY ZA DNI ====================
+        function getEffectiveDailyRate(avail, spot) {
+            if (avail && avail.pricing_type === 'free') return 0;
+            if (avail && Number(avail.daily_rate) > 0) return Number(avail.daily_rate);
+            if (spot && Number(spot.daily_rate) > 0) return Number(spot.daily_rate);
+            return 0;
+        }
+
+        function getEffectiveBlikPhone(avail, spot) {
+            return (avail && avail.blik_phone) || (spot && spot.blik_phone) || '';
+        }
+
+        function formatRateLabel(avail, spot) {
+            const rate = getEffectiveDailyRate(avail, spot);
+            return rate > 0 ? `${rate} zł / dzień` : 'Za darmo';
+        }
+
+        function calculateBookingCost(startDate, endDate, dailyRate) {
+            if (!dailyRate || dailyRate <= 0 || endDate <= startDate) {
+                return { days: 1, total: 0 };
+            }
+            const durationMs = endDate.getTime() - startDate.getTime();
+            const days = Math.max(1, Math.ceil(durationMs / 86400000));
+            return { days, total: days * dailyRate };
+        }
+
+        function recalculateBookingPrice() {
+            const spotId = document.getElementById('book-spot-id').value;
+            const availId = document.getElementById('book-availability-id').value;
+            const startVal = document.getElementById('book-start').value;
+            const endVal = document.getElementById('book-end').value;
+            const calcBox = document.getElementById('book-price-calculation');
+
+            const spot = state.spots.find(s => s.id === spotId);
+            const avail = state.availabilities.find(a => a.id === availId);
+            if (!spot || !startVal || !endVal) return;
+
+            const sDate = new Date(startVal);
+            const eDate = new Date(endVal);
+            const rate = getEffectiveDailyRate(avail, spot);
+            const blik = getEffectiveBlikPhone(avail, spot);
+            const { days, total } = calculateBookingCost(sDate, eDate, rate);
+
+            if (rate > 0) {
+                calcBox.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span>💰 Koszt (${days} ${days === 1 ? 'dzień' : 'dni'} × ${rate} zł):</span>
+                        <span class="text-sm font-extrabold">${total} zł</span>
+                    </div>
+                    ${blik ? `<div class="mt-1 font-normal text-emerald-900">📱 Przelew BLIK na numer: <strong>${escapeHtml(blik)}</strong></div>` : ''}
+                `;
+            } else {
+                calcBox.innerHTML = `<div>💚 Udostępnienie sąsiedzkie: <strong>Za darmo (0 zł)</strong></div>`;
+            }
+        }
+
         function openBookingModal(spotId, availabilityId, startIso, endIso) {
             const spot = state.spots.find(s => s.id === spotId);
             if (!spot) return;
@@ -2152,22 +2215,27 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
 
             document.getElementById('book-spot-summary').innerHTML = `
                 <div class="font-extrabold text-sm">Miejsce ${escapeHtml(spot.spot_number)} (${escapeHtml(spot.level_desc || 'Garaż')})</div>
-                <div>Właściciel: <strong>${escapeHtml(spot.owner_email)}</strong> • Warunki: <strong>${escapeHtml(avail.price_text || spot.default_price_info || 'Za darmo')}</strong></div>
+                <div>Właściciel: <strong>${escapeHtml(spot.owner_email)}</strong> • Stawka: <strong>${escapeHtml(formatRateLabel(avail, spot))}</strong></div>
                 <div class="font-semibold mt-1">Dostępne okno: <strong>${formatDateTimeEU(new Date(chosenInterval.start).toISOString())} – ${formatDateTimeEU(new Date(chosenInterval.end).toISOString())}</strong></div>
                 ${spot.notes ? `<div class="italic mt-1">Uwagi: ${escapeHtml(spot.notes)}</div>` : ''}
             `;
+            recalculateBookingPrice();
             openModal('modal-book-spot');
         }
 
         async function handleConfirmBooking(e) {
             e.preventDefault();
             const spotId = document.getElementById('book-spot-id').value;
-            const availId = document.getElementById('book-availability-id').value || null;
             const startVal = document.getElementById('book-start').value;
             const endVal = document.getElementById('book-end').value;
             const renterName = document.getElementById('book-renter-name').value.trim();
-            const renterPhone = document.getElementById('book-renter-phone').value.trim();
+            const renterPhone = sanitizePhoneDigits(document.getElementById('book-renter-phone').value);
             const carPlate = document.getElementById('book-car-plate').value.trim().toUpperCase();
+
+            if (!isValid9DigitPhone(renterPhone)) {
+                showToast('Numer telefonu musi składać się dokładnie z 9 cyfr.', 'error');
+                return;
+            }
 
             const spot = state.spots.find(s => s.id === spotId);
             if (!spot || spot.owner_id === currentUser.id) {
@@ -2200,6 +2268,9 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                 return;
             }
 
+            const rate = getEffectiveDailyRate(matchingAvail, spot);
+            const { total } = calculateBookingCost(startDate, endDate, rate);
+
             const newBooking = {
                 spot_id: spotId,
                 availability_id: matchingAvail.id,
@@ -2210,25 +2281,20 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                 car_plate: carPlate,
                 start_time: startDate.toISOString(),
                 end_time: endDate.toISOString(),
+                total_price: total,
                 status: 'confirmed'
             };
-
-            if (isDemoMode) {
-                newBooking.id = 'demo-book-' + Date.now();
-                state.bookings.push(newBooking);
-                saveDemoState();
-                closeModal('modal-book-spot');
-                await refreshAllData();
-                showToast('Miejsce zostało zarezerwowane!', 'success');
-                return;
-            }
 
             try {
                 const { error } = await supabaseClient.from('bookings').insert(newBooking);
                 if (error) throw error;
                 closeModal('modal-book-spot');
                 await refreshAllData();
-                showToast('Miejsce zostało zarezerwowane!', 'success');
+                showToast('Miejsce zarezerwowane! Przygotowuję powiadomienie e-mail do właściciela...', 'success');
+
+                const subject = `Nowa rezerwacja miejsca ${spot.spot_number} – Parkuj u Sąsiada`;
+                const body = `Cześć,\n\nTwoje miejsce postojowe numer ${spot.spot_number} zostało zarezerwowane w terminie ${formatDateTimeEU(newBooking.start_time)} – ${formatDateTimeEU(newBooking.end_time)}.\n\nDane osoby rezerwującej:\n- Imię / mieszkanie: ${renterName}\n- Telefon: ${renterPhone}\n- E-mail: ${currentUser.email}${carPlate ? `\n- Nr rejestracyjny: ${carPlate}` : ''}${total > 0 ? `\n- Wyliczona kwota: ${total} zł` : ''}\n\nPozdrawiam,\nParkuj u Sąsiada`;
+                window.location.href = `mailto:${encodeURIComponent(spot.owner_email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
             } catch (err) {
                 showToast('Błąd rezerwacji: ' + (err.message || ''), 'error');
             }
@@ -2238,9 +2304,11 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             const book = state.bookings.find(b => b.id === bookingId);
             if (!book) return;
             const spot = state.spots.find(s => s.id === book.spot_id);
+            const avail = state.availabilities.find(a => a.id === book.availability_id);
             const isOwner = spot && spot.owner_id === currentUser.id;
             const isRenter = book.renter_id === currentUser.id;
             const canSeeContact = isOwner || isRenter || isAdminUser();
+            const blikPhone = getEffectiveBlikPhone(avail, spot);
 
             const content = document.getElementById('booking-details-content');
             content.innerHTML = `
@@ -2248,6 +2316,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                     <div class="font-extrabold text-base text-slate-900">Miejsce ${escapeHtml(spot?.spot_number || '')} (${escapeHtml(spot?.level_desc || 'Garaż')})</div>
                     <div class="text-xs text-slate-600">Termin: <strong>${formatDateTimeEU(book.start_time)} – ${formatDateTimeEU(book.end_time)}</strong></div>
                     <div class="text-xs text-slate-600">Właściciel miejsca: <strong>${escapeHtml(spot?.owner_email || '')}</strong></div>
+                    ${Number(book.total_price) > 0 ? `<div class="text-xs text-emerald-800 font-bold">💰 Kwota rozliczenia: ${Number(book.total_price)} zł</div>` : ''}
                     ${canSeeContact ? `
                         <div class="pt-2 mt-2 border-t border-slate-200 space-y-1 text-xs">
                             <div>Rezerwujący: <strong>${escapeHtml(book.renter_name)}</strong> (${escapeHtml(book.renter_email)})</div>
@@ -2260,10 +2329,10 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                     <button type="button" onclick="closeModal('modal-booking-details'); openChatForSpot('${book.spot_id}', '${book.renter_id}')" class="flex-1 py-2.5 px-3 rounded-xl btn-accent text-xs font-extrabold cursor-pointer">
                         💬 Otwórz czat
                     </button>
-                    ${spot?.coffee_link ? `
-                        <a href="${escapeHtml(spot.coffee_link)}" target="_blank" rel="noopener" class="py-2.5 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold">
-                            ☕ Postaw kawę
-                        </a>` : ''}
+                    ${blikPhone ? `
+                        <button type="button" onclick="copyTextToClipboard('${escapeHtml(blikPhone)}', 'Skopiowano numer BLIK: ${escapeHtml(blikPhone)}')" class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold cursor-pointer">
+                            📱 BLIK: ${escapeHtml(blikPhone)}
+                        </button>` : ''}
                     ${isOwner && book.status !== 'cancelled' ? `
                         <button type="button" onclick="closeModal('modal-booking-details'); openOwnerCancelModal('${book.id}')" class="py-2.5 px-3 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-extrabold cursor-pointer">
                             Anuluj rezerwację
@@ -2289,7 +2358,9 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
 
             list.innerHTML = myBooks.map(b => {
                 const spot = state.spots.find(s => s.id === b.spot_id);
+                const avail = state.availabilities.find(a => a.id === b.availability_id);
                 const isCancelled = b.status === 'cancelled';
+                const blikPhone = getEffectiveBlikPhone(avail, spot);
                 return `
                     <div class="bg-white rounded-3xl p-4 sm:p-5 border ${isCancelled ? 'border-rose-200 bg-rose-50/30' : 'border-slate-200'} shadow-sm space-y-3">
                         <div class="flex items-start justify-between gap-2">
@@ -2301,12 +2372,13 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                                 ${isCancelled ? 'Anulowana' : 'Potwierdzona'}
                             </span>
                         </div>
-                        <div class="text-xs font-semibold text-slate-700 bg-slate-50 p-3 rounded-2xl">
-                            📅 ${formatDateTimeEU(b.start_time)} – ${formatDateTimeEU(b.end_time)}
+                        <div class="text-xs font-semibold text-slate-700 bg-slate-50 p-3 rounded-2xl space-y-1">
+                            <div>📅 ${formatDateTimeEU(b.start_time)} – ${formatDateTimeEU(b.end_time)}</div>
+                            ${Number(b.total_price) > 0 ? `<div class="text-emerald-800 font-extrabold">💰 Kwota: ${Number(b.total_price)} zł</div>` : ''}
                             ${b.cancel_reason ? `<div class="text-rose-600 mt-1">Powód odwołania: ${escapeHtml(b.cancel_reason)}</div>` : ''}
                         </div>
                         <div class="flex flex-wrap gap-2">
-                            ${spot?.coffee_link ? `<a href="${escapeHtml(spot.coffee_link)}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold">☕ Postaw kawę właścicielowi</a>` : ''}
+                            ${blikPhone ? `<button type="button" onclick="copyTextToClipboard('${escapeHtml(blikPhone)}', 'Skopiowano numer BLIK: ${escapeHtml(blikPhone)}')" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold cursor-pointer">📱 BLIK: ${escapeHtml(blikPhone)}</button>` : ''}
                             <button type="button" onclick="openChatForSpot('${b.spot_id}')" class="px-3 py-2 rounded-xl badge-accent text-xs font-extrabold cursor-pointer">💬 Napisz do właściciela</button>
                             ${!isCancelled ? `<button type="button" onclick="cancelMyOwnBooking('${b.id}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-700 text-xs font-bold cursor-pointer">Rezygnuj</button>` : ''}
                         </div>
@@ -2315,19 +2387,24 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
         }
 
         async function cancelMyOwnBooking(bookingId) {
-            if (isDemoMode) {
-                const b = state.bookings.find(x => x.id === bookingId);
-                if (b) b.status = 'cancelled';
-                saveDemoState();
-                await refreshAllData();
-                showToast('Zrezygnowano z rezerwacji.', 'info');
-                return;
-            }
+            const book = state.bookings.find(x => x.id === bookingId);
+            const spot = state.spots.find(s => s.id === book?.spot_id);
+            if (!book) return;
+
             try {
-                const { error } = await supabaseClient.from('bookings').update({ status: 'cancelled', cancel_reason: 'Rezygnacja rezerwującego' }).eq('id', bookingId);
+                const { error } = await supabaseClient
+                    .from('bookings')
+                    .update({ status: 'cancelled', cancel_reason: 'Rezygnacja rezerwującego' })
+                    .eq('id', bookingId);
                 if (error) throw error;
                 await refreshAllData();
-                showToast('Zrezygnowano z rezerwacji.', 'info');
+                showToast('Zrezygnowano z rezerwacji. Otwieram wiadomość e-mail do właściciela...', 'info');
+
+                if (spot?.owner_email) {
+                    const subject = `Rezygnacja z rezerwacji miejsca ${spot.spot_number} – Parkuj u Sąsiada`;
+                    const body = `Cześć,\n\ninformuję, że rezygnuję z rezerwacji miejsca postojowego numer ${spot.spot_number} w terminie ${formatDateTimeEU(book.start_time)} – ${formatDateTimeEU(book.end_time)}.\n\nMiejsce jest ponownie wolne do rezerwacji.\n\nPozdrawiam,\n${book.renter_name} (${book.renter_email}, tel. ${book.renter_phone})`;
+                    window.location.href = `mailto:${encodeURIComponent(spot.owner_email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                }
             } catch (err) {
                 showToast('Błąd anulowania: ' + (err.message || ''), 'error');
             }
@@ -2338,7 +2415,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             const spotsList = document.getElementById('owner-spots-list');
             const bookingsList = document.getElementById('owner-incoming-bookings');
 
-            const visibleSpots = isAdminUser()
+            const visibleSpots = isRealAdminSession() && currentUser.id === authUser.id
                 ? state.spots
                 : state.spots.filter(s => s.owner_id === currentUser.id && (!activeBuildingId || s.building_id === activeBuildingId));
 
@@ -2348,6 +2425,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                 spotsList.innerHTML = visibleSpots.map(spot => {
                     const spotAvails = state.availabilities.filter(a => a.spot_id === spot.id);
                     const unreadCount = getUnreadCountForSpot(spot.id);
+                    const dailyRate = Number(spot.daily_rate || 0);
                     return `
                         <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
                             <div class="flex items-start justify-between gap-2">
@@ -2356,7 +2434,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                                         <span class="text-lg font-extrabold text-slate-900">Miejsce ${escapeHtml(spot.spot_number)}</span>
                                         <span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-bold">${escapeHtml(spot.level_desc || 'Garaż')}</span>
                                     </div>
-                                    <p class="text-xs text-slate-500 mt-0.5">Tel: ${escapeHtml(spot.owner_phone)} • ${escapeHtml(spot.default_price_info || 'Za darmo')}</p>
+                                    <p class="text-xs text-slate-500 mt-0.5">Tel: ${escapeHtml(spot.owner_phone)} ${spot.blik_phone ? `• BLIK: ${escapeHtml(spot.blik_phone)}` : ''} • ${dailyRate > 0 ? `${dailyRate} zł/dzień` : 'Za darmo'}</p>
                                 </div>
                                 <div class="flex items-center gap-1.5">
                                     <button type="button" onclick="openChatForSpot('${spot.id}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1 cursor-pointer">
@@ -2384,7 +2462,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                                     <div class="flex items-center justify-between gap-2 bg-emerald-50/80 border border-emerald-200 px-3 py-2 rounded-xl text-xs">
                                         <div>
                                             <span class="font-bold text-emerald-950">${formatDateTimeEU(a.start_time)} – ${formatDateTimeEU(a.end_time)}</span>
-                                            <span class="text-emerald-700 ml-1">(${escapeHtml(a.price_text || 'Za darmo')})</span>
+                                            <span class="text-emerald-700 ml-1">(${escapeHtml(formatRateLabel(a, spot))})</span>
                                         </div>
                                         <div class="flex items-center gap-1 shrink-0">
                                             <button type="button" onclick="openAvailabilityModal('${spot.id}', '${a.id}')" class="p-1.5 rounded-lg bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200 cursor-pointer" title="Edytuj termin">✏️</button>
@@ -2413,7 +2491,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                                     Miejsce ${escapeHtml(spot?.spot_number || '')} • ${escapeHtml(b.renter_name)}
                                     ${isCancelled ? '<span class="ml-1.5 px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px]">Anulowana</span>' : ''}
                                 </div>
-                                <div class="text-slate-600">📅 ${formatDateTimeEU(b.start_time)} – ${formatDateTimeEU(b.end_time)}</div>
+                                <div class="text-slate-600">📅 ${formatDateTimeEU(b.start_time)} – ${formatDateTimeEU(b.end_time)} ${Number(b.total_price) > 0 ? `• <strong>${Number(b.total_price)} zł</strong>` : ''}</div>
                                 <div class="text-slate-700">
                                     📞 <a href="tel:${escapeHtml(b.renter_phone)}" class="font-bold text-accent underline">${escapeHtml(b.renter_phone)}</a>
                                     • ✉️ <span class="font-medium">${escapeHtml(b.renter_email)}</span>
@@ -2434,9 +2512,31 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             }
         }
 
+        function sanitizePhoneDigits(val) {
+            return String(val || '').replace(/\D/g, '');
+        }
+
+        function isValid9DigitPhone(val) {
+            return /^\d{9}$/.test(sanitizePhoneDigits(val));
+        }
+
+        function syncSpotBlikPhone() {
+            const sameCb = document.getElementById('spot-blik-same-phone');
+            const phoneInput = document.getElementById('spot-owner-phone');
+            const blikInput = document.getElementById('spot-blik-phone');
+            if (sameCb.checked) {
+                blikInput.value = phoneInput.value;
+                blikInput.readOnly = true;
+                blikInput.classList.add('bg-slate-100');
+            } else {
+                blikInput.readOnly = false;
+                blikInput.classList.remove('bg-slate-100');
+            }
+        }
+
         function populateBuildingLevelsDatalist() {
             const datalist = document.getElementById('building-levels-datalist');
-            if (!datalist) return;
+            if (!datalist) return [];
             const buildingSpots = state.spots.filter(s => s.building_id === activeBuildingId);
             const uniqueLevels = Array.from(new Set(
                 buildingSpots.map(s => (s.level_desc || '').trim()).filter(Boolean)
@@ -2456,8 +2556,10 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             document.getElementById('spot-number').value = '';
             document.getElementById('spot-level').value = existingLevels.length === 1 ? existingLevels[0] : '';
             document.getElementById('spot-owner-phone').value = '';
-            document.getElementById('spot-default-price').value = 'Za darmo';
-            document.getElementById('spot-coffee-link').value = '';
+            document.getElementById('spot-daily-rate').value = '';
+            document.getElementById('spot-blik-phone').value = '';
+            document.getElementById('spot-blik-same-phone').checked = true;
+            syncSpotBlikPhone();
             document.getElementById('spot-notes').value = '';
             document.getElementById('btn-delete-spot').classList.add('hidden');
             openModal('modal-spot-form');
@@ -2472,8 +2574,10 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             document.getElementById('spot-number').value = spot.spot_number;
             document.getElementById('spot-level').value = spot.level_desc || '';
             document.getElementById('spot-owner-phone').value = spot.owner_phone || '';
-            document.getElementById('spot-default-price').value = spot.default_price_info || '';
-            document.getElementById('spot-coffee-link').value = spot.coffee_link || '';
+            document.getElementById('spot-daily-rate').value = Number(spot.daily_rate || 0) || '';
+            document.getElementById('spot-blik-phone').value = spot.blik_phone || '';
+            document.getElementById('spot-blik-same-phone').checked = Boolean(spot.owner_phone && spot.blik_phone === spot.owner_phone);
+            syncSpotBlikPhone();
             document.getElementById('spot-notes').value = spot.notes || '';
             document.getElementById('btn-delete-spot').classList.remove('hidden');
             openModal('modal-spot-form');
@@ -2482,31 +2586,31 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
         async function handleSaveSpot(e) {
             e.preventDefault();
             const editId = document.getElementById('spot-edit-id').value;
+            const ownerPhone = sanitizePhoneDigits(document.getElementById('spot-owner-phone').value);
+            const blikPhone = sanitizePhoneDigits(document.getElementById('spot-blik-phone').value);
+            const dailyRate = Math.max(0, Number(document.getElementById('spot-daily-rate').value || 0));
+
+            if (!isValid9DigitPhone(ownerPhone)) {
+                showToast('Twój numer telefonu musi składać się dokładnie z 9 cyfr.', 'error');
+                return;
+            }
+            if (blikPhone && !isValid9DigitPhone(blikPhone)) {
+                showToast('Numer telefonu BLIK musi składać się dokładnie z 9 cyfr.', 'error');
+                return;
+            }
+
             const payload = {
                 building_id: activeBuildingId,
                 owner_id: currentUser.id,
                 owner_email: currentUser.email,
                 spot_number: document.getElementById('spot-number').value.trim(),
                 level_desc: document.getElementById('spot-level').value.trim(),
-                owner_phone: document.getElementById('spot-owner-phone').value.trim(),
-                default_price_info: document.getElementById('spot-default-price').value.trim(),
-                coffee_link: document.getElementById('spot-coffee-link').value.trim(),
+                owner_phone: ownerPhone,
+                blik_phone: blikPhone || null,
+                daily_rate: dailyRate,
+                default_price_info: dailyRate > 0 ? `${dailyRate} zł / dzień` : 'Za darmo',
                 notes: document.getElementById('spot-notes').value.trim()
             };
-
-            if (isDemoMode) {
-                if (editId) {
-                    const idx = state.spots.findIndex(s => s.id === editId);
-                    if (idx !== -1) state.spots[idx] = { ...state.spots[idx], ...payload };
-                } else {
-                    state.spots.push({ id: 'demo-spot-' + Date.now(), ...payload });
-                }
-                saveDemoState();
-                closeModal('modal-spot-form');
-                await refreshAllData();
-                showToast('Zapisano dane miejsca postojowego!', 'success');
-                return;
-            }
 
             try {
                 if (editId) {
@@ -2533,16 +2637,6 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                 return;
             }
 
-            if (isDemoMode) {
-                state.spots = state.spots.filter(s => s.id !== spotId);
-                state.availabilities = state.availabilities.filter(a => a.spot_id !== spotId);
-                saveDemoState();
-                closeModal('modal-spot-form');
-                await refreshAllData();
-                showToast('Usunięto miejsce postojowe.', 'info');
-                return;
-            }
-
             try {
                 const { error } = await supabaseClient.from('parking_spots').delete().eq('id', spotId);
                 if (error) throw error;
@@ -2554,7 +2648,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             }
         }
 
-        // ==================== GRAFIK DOSTĘPNOŚCI (PEŁNE GODZINY) ====================
+        // ==================== GRAFIK DOSTĘPNOŚCI (PEŁNE GODZINY + BLIK) ====================
         function populateHourSelects() {
             const options = Array.from({ length: 24 }, (_, h) => {
                 const hh = String(h).padStart(2, '0');
@@ -2565,10 +2659,54 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
         }
 
         function togglePriceCustomInput(val) {
-            document.getElementById('avail-price-custom-wrap').classList.toggle('hidden', val !== 'paid');
+            const isPaid = val === 'paid';
+            document.getElementById('avail-price-custom-wrap').classList.toggle('hidden', !isPaid);
+            if (isPaid) {
+                const spotId = document.getElementById('avail-spot-id').value;
+                const spot = state.spots.find(s => s.id === spotId);
+                const rateInput = document.getElementById('avail-daily-rate');
+                if (!rateInput.value && spot && Number(spot.daily_rate) > 0) {
+                    rateInput.value = Number(spot.daily_rate);
+                }
+                syncAvailBlikPhone();
+            }
+        }
+
+        function syncAvailBlikPhone() {
+            const spotId = document.getElementById('avail-spot-id').value;
+            const spot = state.spots.find(s => s.id === spotId);
+            const sameCb = document.getElementById('avail-blik-same-phone');
+            const blikInput = document.getElementById('avail-blik-phone');
+            if (sameCb.checked && spot) {
+                blikInput.value = spot.blik_phone || spot.owner_phone || '';
+                blikInput.readOnly = true;
+                blikInput.classList.add('bg-slate-100');
+            } else {
+                blikInput.readOnly = false;
+                blikInput.classList.remove('bg-slate-100');
+            }
+        }
+
+        function openAvailabilityModalWithRange(spotId, startObj, endObj) {
+            const spot = state.spots.find(s => s.id === spotId);
+            document.getElementById('avail-spot-id').value = spotId;
+            document.getElementById('avail-edit-id').value = '';
+            document.getElementById('modal-avail-title').textContent = `Udostępnij miejsce ${spot?.spot_number || ''}`;
+            document.getElementById('avail-start-date').value = toIsoDateInput(startObj);
+            document.getElementById('avail-start-hour').value = `${String(startObj.getHours()).padStart(2, '0')}:00`;
+            document.getElementById('avail-end-date').value = toIsoDateInput(endObj);
+            document.getElementById('avail-end-hour').value = `${String(endObj.getHours()).padStart(2, '0')}:00`;
+
+            const defaultPaid = spot && Number(spot.daily_rate) > 0;
+            document.getElementById('avail-pricing-type').value = defaultPaid ? 'paid' : 'free';
+            document.getElementById('avail-daily-rate').value = defaultPaid ? Number(spot.daily_rate) : '';
+            document.getElementById('avail-blik-same-phone').checked = true;
+            togglePriceCustomInput(defaultPaid ? 'paid' : 'free');
+            openModal('modal-availability-form');
         }
 
         function openAvailabilityModal(spotId, availId = null, prefillIsoDate = null) {
+            const spot = state.spots.find(s => s.id === spotId);
             document.getElementById('avail-spot-id').value = spotId;
             document.getElementById('avail-edit-id').value = availId || '';
 
@@ -2577,24 +2715,23 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                 if (!avail) return;
                 const s = new Date(avail.start_time);
                 const e = new Date(avail.end_time);
+                const isPaid = avail.pricing_type === 'paid' || Number(avail.daily_rate) > 0;
                 document.getElementById('modal-avail-title').textContent = 'Edytuj okres dostępności';
                 document.getElementById('avail-start-date').value = toIsoDateInput(s);
                 document.getElementById('avail-start-hour').value = `${String(s.getHours()).padStart(2, '0')}:00`;
                 document.getElementById('avail-end-date').value = toIsoDateInput(e);
                 document.getElementById('avail-end-hour').value = `${String(e.getHours()).padStart(2, '0')}:00`;
-                document.getElementById('avail-pricing-type').value = avail.pricing_type || 'free';
-                document.getElementById('avail-price-text').value = avail.price_text || '';
-                togglePriceCustomInput(avail.pricing_type);
+                document.getElementById('avail-pricing-type').value = isPaid ? 'paid' : 'free';
+                document.getElementById('avail-daily-rate').value = Number(avail.daily_rate || spot?.daily_rate || 0) || '';
+                document.getElementById('avail-blik-phone').value = avail.blik_phone || spot?.blik_phone || '';
+                document.getElementById('avail-blik-same-phone').checked = Boolean(spot && (avail.blik_phone === spot.owner_phone || avail.blik_phone === spot.blik_phone));
+                togglePriceCustomInput(isPaid ? 'paid' : 'free');
             } else {
                 const baseDate = prefillIsoDate || toIsoDateInput(new Date());
-                document.getElementById('modal-avail-title').textContent = 'Udostępnij wolny termin';
-                document.getElementById('avail-start-date').value = baseDate;
-                document.getElementById('avail-start-hour').value = '08:00';
-                document.getElementById('avail-end-date').value = baseDate;
-                document.getElementById('avail-end-hour').value = '18:00';
-                document.getElementById('avail-pricing-type').value = 'free';
-                document.getElementById('avail-price-text').value = '';
-                togglePriceCustomInput('free');
+                const sObj = new Date(`${baseDate}T08:00:00`);
+                const eObj = new Date(`${baseDate}T18:00:00`);
+                openAvailabilityModalWithRange(spotId, sObj, eObj);
+                return;
             }
             openModal('modal-availability-form');
         }
@@ -2639,31 +2776,29 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                 }
             }
 
+            let dailyRate = 0;
+            let blikPhone = null;
             let priceText = 'Za darmo';
-            if (pType === 'coffee') priceText = 'Za kawę ☕';
-            if (pType === 'paid') priceText = document.getElementById('avail-price-text').value.trim() || 'Odpłatnie';
+
+            if (pType === 'paid') {
+                dailyRate = Math.max(1, Number(document.getElementById('avail-daily-rate').value || 0));
+                blikPhone = sanitizePhoneDigits(document.getElementById('avail-blik-phone').value);
+                if (!isValid9DigitPhone(blikPhone)) {
+                    showToast('Podaj poprawny 9-cyfrowy numer telefonu do BLIKa.', 'error');
+                    return;
+                }
+                priceText = `${dailyRate} zł / dzień`;
+            }
 
             const payload = {
                 spot_id: spotId,
                 start_time: startObj.toISOString(),
                 end_time: endObj.toISOString(),
                 pricing_type: pType,
-                price_text: priceText
+                price_text: priceText,
+                daily_rate: dailyRate,
+                blik_phone: blikPhone
             };
-
-            if (isDemoMode) {
-                if (editId) {
-                    const idx = state.availabilities.findIndex(a => a.id === editId);
-                    if (idx !== -1) state.availabilities[idx] = { ...state.availabilities[idx], ...payload };
-                } else {
-                    state.availabilities.push({ id: 'demo-avail-' + Date.now(), ...payload });
-                }
-                saveDemoState();
-                closeModal('modal-availability-form');
-                await refreshAllData();
-                showToast('Zapisano termin dostępności!', 'success');
-                return;
-            }
 
             try {
                 if (editId) {
@@ -2682,13 +2817,6 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
         }
 
         async function deleteAvailability(availId) {
-            if (isDemoMode) {
-                state.availabilities = state.availabilities.filter(a => a.id !== availId);
-                saveDemoState();
-                await refreshAllData();
-                showToast('Usunięto termin dostępności.', 'info');
-                return;
-            }
             try {
                 const { error } = await supabaseClient.from('availabilities').delete().eq('id', availId);
                 if (error) throw error;
@@ -2704,10 +2832,25 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             const building = state.buildings.find(b => b.id === spot?.building_id);
             if (!spot || !building) return;
 
-            const shareUrl = `${window.location.origin}${window.location.pathname}?blok=${encodeURIComponent(building.invite_code)}`;
-            const quote = `Cześć sąsiedzi z ${building.name}! Udostępniam wolne miejsce postojowe ${spot.spot_number} (${spot.level_desc || 'garaż'}). Zarezerwuj wygodnie w aplikacji Parkuj u Sąsiada:`;
-            const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(quote)}`;
-            window.open(fbUrl, '_blank', 'noopener,noreferrer');
+            const spotAvails = state.availabilities
+                .filter(a => a.spot_id === spot.id && new Date(a.end_time) > new Date())
+                .sort((a, b) => new Date(a.start_time) - new Date(b.start_time));
+
+            const periodText = spotAvails.length > 0
+                ? `${formatDateTimeEU(spotAvails[0].start_time)} – ${formatDateTimeEU(spotAvails[0].end_time)}`
+                : 'najbliższych dniach';
+
+            const reserveUrl = `${window.location.origin}${window.location.pathname}?blok=${encodeURIComponent(building.invite_code)}&miejsce=${encodeURIComponent(spot.id)}`;
+            const messageText = `Miejsce postojowe numer ${spot.spot_number} dostępne w terminie ${periodText}. Przejdź do aplikacji żeby zarezerwować: ${reserveUrl}`;
+
+            copyTextToClipboard(messageText, 'Skopiowano treść ogłoszenia! Wklej ją w poście na grupie wspólnoty.');
+
+            if (building.fb_group_url) {
+                window.open(building.fb_group_url, '_blank', 'noopener,noreferrer');
+            } else {
+                const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(reserveUrl)}&quote=${encodeURIComponent(messageText)}`;
+                window.open(fbUrl, '_blank', 'noopener,noreferrer');
+            }
         }
 
         // ==================== ANULOWANIE PRZEZ WŁAŚCICIELA (MAILTO) ====================
@@ -2725,19 +2868,13 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             const spot = state.spots.find(s => s.id === book?.spot_id);
             if (!book) return;
 
-            if (isDemoMode) {
-                book.status = 'cancelled';
-                book.cancel_reason = reason;
-                saveDemoState();
-            } else {
-                const { error } = await supabaseClient
-                    .from('bookings')
-                    .update({ status: 'cancelled', cancel_reason: reason })
-                    .eq('id', bookingId);
-                if (error) {
-                    showToast('Błąd anulowania: ' + (error.message || ''), 'error');
-                    return;
-                }
+            const { error } = await supabaseClient
+                .from('bookings')
+                .update({ status: 'cancelled', cancel_reason: reason })
+                .eq('id', bookingId);
+            if (error) {
+                showToast('Błąd anulowania: ' + (error.message || ''), 'error');
+                return;
             }
 
             closeModal('modal-owner-cancel');
@@ -2749,35 +2886,41 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             window.location.href = `mailto:${encodeURIComponent(book.renter_email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
         }
 
-        // ==================== PRYWATNY CZAT 1-NA-1 (SPOT + KONTO SĄSIADA) ====================
+        // ==================== PRYWATNY CZAT 1-NA-1 (DOKŁADNE ZLICZANIE NIEPRZECZYTANYCH) ====================
         function getLastReadMap() {
+            if (!currentUser) return {};
             try {
-                return JSON.parse(localStorage.getItem('parkuju_chat_read_v2') || '{}');
+                return JSON.parse(localStorage.getItem(`parkuju_chat_read_v3_${currentUser.id}`) || '{}');
             } catch (e) {
                 return {};
             }
         }
 
         function markThreadAsRead(spotId, neighborId) {
-            if (!spotId || !neighborId) return;
+            if (!spotId || !neighborId || !currentUser) return;
             const map = getLastReadMap();
             const threadMsgs = state.messages.filter(m => m.spot_id === spotId && (m.neighbor_id || m.sender_id) === neighborId);
             const maxServerTs = threadMsgs.reduce((max, m) => Math.max(max, new Date(m.created_at).getTime()), Date.now());
-            map[`${spotId}_${neighborId}`] = maxServerTs + 1000;
-            localStorage.setItem('parkuju_chat_read_v2', JSON.stringify(map));
+            map[`${spotId}_${neighborId}`] = maxServerTs + 2000;
+            localStorage.setItem(`parkuju_chat_read_v3_${currentUser.id}`, JSON.stringify(map));
             updateUnreadMessageBadges();
             renderOwnerPanel();
         }
 
         function getUnreadCountForSpot(spotId) {
             if (!currentUser) return 0;
+            const spot = state.spots.find(s => s.id === spotId);
+            if (!spot) return 0;
+            if (activeBuildingId && spot.building_id !== activeBuildingId && !isAdminUser()) return 0;
+
             const map = getLastReadMap();
             return state.messages.filter(m => {
-                if (m.spot_id !== spotId || m.sender_id === currentUser.id) return false;
+                if (m.spot_id !== spotId) return false;
+                if (!m.sender_id || m.sender_id === currentUser.id) return false;
                 const nId = m.neighbor_id || m.sender_id;
-                const spot = state.spots.find(s => s.id === spotId);
-                const isParticipant = isAdminUser() || (spot && spot.owner_id === currentUser.id) || nId === currentUser.id;
-                if (!isParticipant) return false;
+                const isOwner = spot.owner_id === currentUser.id;
+                const isNeighbor = nId === currentUser.id;
+                if (!isOwner && !isNeighbor) return false;
                 const lastRead = map[`${spotId}_${nId}`] || 0;
                 return new Date(m.created_at).getTime() > lastRead;
             }).length;
@@ -2934,32 +3077,15 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             const text = input.value.trim();
             if (!text || !activeChatSpotId || !activeChatNeighborId) return;
 
-            const newMsg = {
-                spot_id: activeChatSpotId,
-                neighbor_id: activeChatNeighborId,
-                sender_id: currentUser.id,
-                sender_email: currentUser.email,
-                content: text,
-                created_at: new Date().toISOString()
-            };
-
             input.value = '';
-
-            if (isDemoMode) {
-                newMsg.id = 'demo-msg-' + Date.now();
-                state.messages.push(newMsg);
-                saveDemoState();
-                renderChatMessages();
-                return;
-            }
 
             try {
                 const { error } = await supabaseClient.from('messages').insert({
-                    spot_id: newMsg.spot_id,
-                    neighbor_id: newMsg.neighbor_id,
-                    sender_id: newMsg.sender_id,
-                    sender_email: newMsg.sender_email,
-                    content: newMsg.content
+                    spot_id: activeChatSpotId,
+                    neighbor_id: activeChatNeighborId,
+                    sender_id: currentUser.id,
+                    sender_email: currentUser.email,
+                    content: text
                 });
                 if (error) throw error;
                 await refreshMessagesOnly();
