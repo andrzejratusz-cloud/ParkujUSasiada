@@ -165,15 +165,21 @@
                     <div class="flex items-center gap-1.5">
                         <span class="font-extrabold text-sm sm:text-base tracking-tight truncate">Parkuj u Sąsiada</span>
                         <button type="button" onclick="event.stopPropagation(); openChangelogModal();" class="text-[10px] sm:text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 px-1.5 sm:px-2 py-0.5 rounded-full transition cursor-pointer shrink-0" title="Zobacz co nowego">
-                            v1.9.1
+                            v2.0.0
                         </button>
                     </div>
-                    <p id="header-user-status" class="text-[10px] sm:text-xs text-slate-400 truncate max-w-[135px] sm:max-w-[260px]">Połączono z bazą</p>
+                    <p id="header-user-status" class="text-[10px] sm:text-xs text-slate-400 truncate max-w-[130px] sm:max-w-[260px]">Połączono z bazą</p>
                 </div>
             </div>
 
-            <!-- Prawa strona: motywy kolorystyczne, Baza/SQL (tylko Admin), PWA i Wyloguj -->
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <!-- Prawa strona: About (O aplikacji), motywy kolorystyczne, Baza/SQL (tylko Admin), PWA i Wyloguj -->
+            <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+                <!-- Przycisk O aplikacji / Zgłoś błąd / Oceń -->
+                <button type="button" onclick="openModal('modal-about')" class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold flex items-center gap-1 transition cursor-pointer" title="O aplikacji, zgłoś błąd lub oceń">
+                    <span>ℹ️</span>
+                    <span class="hidden md:inline">About</span>
+                </button>
+
                 <!-- Selektor motywów -->
                 <div class="flex items-center gap-1 bg-slate-800/90 border border-slate-700 rounded-full px-1.5 py-1" title="Zmień kolor motywu">
                     <button type="button" onclick="setTheme('indigo')" data-theme-btn="indigo" class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-indigo-500 ring-2 ring-white transition" aria-label="Indygo"></button>
@@ -183,10 +189,10 @@
                     <button type="button" onclick="setTheme('rose')" data-theme-btn="rose" class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-rose-500 opacity-75 hover:opacity-100 transition" aria-label="Koral"></button>
                 </div>
 
-                <!-- Przycisk Baza/SQL widoczny wyłącznie dla administratora -->
+                <!-- Przycisk Baza/SQL widoczny wyłącznie dla Super Administratora -->
                 <button id="btn-db-config" type="button" onclick="openModal('modal-db-config')" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 text-xs font-semibold transition cursor-pointer" title="Konfiguracja Supabase i SQL">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-                    <span class="hidden md:inline">Baza / SQL</span>
+                    <span class="hidden lg:inline">Baza / SQL</span>
                 </button>
 
                 <!-- Przycisk instrukcji skrótu na telefon -->
@@ -256,22 +262,25 @@
         <!-- EKRAN 2: GŁÓWNY PANEL APLIKACJI (PO ZALOGOWANIU) -->
         <section id="view-app" class="hidden space-y-5">
 
-            <!-- Baner Administratora z przełącznikiem Switch User oraz przeglądem bloków -->
+            <!-- Baner Administratora z przełącznikiem Switch User, zarządzaniem rolami oraz listą bloków -->
             <div id="admin-banner" class="hidden bg-slate-900 text-white rounded-2xl p-4 space-y-3 shadow-md">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                     <div class="flex items-start sm:items-center gap-3">
-                        <span class="px-2.5 py-1 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-[11px] uppercase tracking-wider shrink-0">Tryb Administratora</span>
+                        <span id="admin-role-badge" class="px-2.5 py-1 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-[11px] uppercase tracking-wider shrink-0">Super Administrator</span>
                         <div class="text-xs sm:text-sm text-slate-200">
-                            Pełny podgląd bloków, miejsc i rezerwacji oraz symulacja konta użytkownika.
+                            Zarządzanie blokami, uprawnieniami oraz podgląd systemu.
                             <div id="admin-global-stats" class="font-mono text-emerald-400 font-bold mt-0.5">Bloki: 0 | Miejsca: 0 | Rezerwacje: 0</div>
                         </div>
                     </div>
-                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                        <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div id="admin-switch-wrap" class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5">
                             <span class="text-[11px] font-bold text-amber-400 shrink-0">👤 Switch User:</span>
-                            <select id="admin-switch-user-select" onchange="handleAdminSwitchUser(this.value)" class="w-full sm:w-56 bg-transparent text-white text-xs font-bold focus:outline-none cursor-pointer"></select>
+                            <select id="admin-switch-user-select" onchange="handleAdminSwitchUser(this.value)" class="w-40 sm:w-52 bg-transparent text-white text-xs font-bold focus:outline-none cursor-pointer"></select>
                         </div>
-                        <button type="button" onclick="toggleAdminBuildingsOverview()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition cursor-pointer text-center">
+                        <button id="btn-admin-roles" type="button" onclick="openRolesModal()" class="px-3 py-2 rounded-xl bg-indigo-500/30 hover:bg-indigo-500/40 border border-indigo-400/40 text-indigo-100 text-xs font-bold transition cursor-pointer">
+                            🛡️ Uprawnienia
+                        </button>
+                        <button type="button" onclick="toggleAdminBuildingsOverview()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition cursor-pointer">
                             🏢 Lista bloków
                         </button>
                     </div>
@@ -296,19 +305,29 @@
                     </div>
                 </div>
 
-                <!-- Pasek zaproszenia sąsiadów dla aktywnego bloku -->
-                <div id="building-invite-bar" class="hidden pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <!-- Pasek zaproszenia sąsiadów i zarządzania linkiem FB dla aktywnego bloku -->
+                <div id="building-invite-bar" class="hidden pt-3 border-t border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-2">
                     <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
-                        <span>Kod zaproszenia do bloku:</span>
+                        <span>Kod zaproszenia:</span>
                         <code id="active-building-code" class="px-2.5 py-1 rounded-xl badge-accent font-mono font-extrabold text-xs">---</code>
                         <a id="active-building-fb-link" href="#" target="_blank" rel="noopener" class="hidden px-2.5 py-1 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 font-bold text-[11px] hover:bg-blue-100">
                             📘 Grupa FB wspólnoty ↗
                         </a>
+                        <button type="button" onclick="openEditBuildingFbModal()"
+                            title="Służy to temu, żeby ułatwić udostępnienie informacji o dostępności miejsca na grupie Facebook wspólnoty."
+                            class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 font-bold text-[11px] transition cursor-pointer">
+                            <span id="btn-edit-fb-label">+ Uzupełnij link FB</span>
+                        </button>
                     </div>
-                    <button type="button" onclick="copyBuildingInviteLink()" class="w-full sm:w-auto px-3.5 py-2 rounded-xl btn-accent text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 cursor-pointer">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-                        <span>Kopiuj link dla sąsiadów</span>
-                    </button>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="copyBuildingInviteLink()" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl btn-accent text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                            <span>Kopiuj link dla sąsiadów</span>
+                        </button>
+                        <button id="btn-delete-active-building" type="button" onclick="deleteBuildingById(activeBuildingId)" class="hidden px-3 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-extrabold transition cursor-pointer" title="Usuń ten blok z systemu">
+                            🗑️ Usuń blok
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -332,7 +351,6 @@
                 <!-- Pasek nawigacji po datach, filtrów i legendy -->
                 <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-4 space-y-3">
                     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                        <!-- Nawigacja dat -->
                         <div class="flex flex-wrap items-center gap-2">
                             <button type="button" onclick="shiftTimelineDays(-7)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer">← Poprzednie</button>
                             <button type="button" onclick="resetTimelineToday()" class="px-3 py-2 rounded-xl badge-accent text-xs font-extrabold transition cursor-pointer">Dziś</button>
@@ -340,7 +358,6 @@
                             <span id="timeline-range-label" class="text-xs font-bold text-slate-600 ml-1"></span>
                         </div>
 
-                        <!-- Szybkie filtry widoku -->
                         <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl self-start lg:self-auto">
                             <button type="button" onclick="setTimelineFilter('all')" id="filter-btn-all" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition cursor-pointer">Wszystkie</button>
                             <button type="button" onclick="setTimelineFilter('free_today')" id="filter-btn-free_today" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">Wolne dziś</button>
@@ -348,7 +365,6 @@
                         </div>
                     </div>
 
-                    <!-- Legenda statusów -->
                     <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-2 border-t border-slate-100 text-[11px] font-medium text-slate-600">
                         <div class="flex items-center gap-1.5">
                             <span class="w-4 h-3 rounded badge-accent border-dashed inline-block"></span>
@@ -418,7 +434,6 @@
     <div id="chat-drawer" class="hidden fixed inset-0 z-[70] flex justify-end">
         <div onclick="closeChatDrawer()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
         <div class="relative z-10 w-full max-w-md bg-white h-full flex flex-col shadow-2xl pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
-            <!-- Nagłówek czatu z wyraźnym przyciskiem Zamknij -->
             <div class="p-4 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50">
                 <div class="min-w-0">
                     <h3 class="font-extrabold text-base text-slate-900 truncate">💬 Wiadomości z sąsiadem</h3>
@@ -430,7 +445,6 @@
                 </button>
             </div>
 
-            <!-- Wybór miejsca i wątku rozmowy -->
             <div class="p-3 border-b border-slate-200 bg-white space-y-2">
                 <div>
                     <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Wybierz miejsce postojowe</label>
@@ -442,10 +456,8 @@
                 </div>
             </div>
 
-            <!-- Historia wiadomości -->
             <div id="chat-messages-box" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50"></div>
 
-            <!-- Formularz wysyłania -->
             <form onsubmit="handleSendChatMessage(event)" class="p-3 border-t border-slate-200 bg-white flex items-center gap-2">
                 <input id="chat-input" type="text" required placeholder="Napisz wiadomość..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ring-accent">
                 <button type="submit" class="px-4 py-2.5 rounded-xl btn-accent text-xs font-extrabold shadow-sm cursor-pointer">Wyślij</button>
@@ -454,6 +466,144 @@
     </div>
 
     <!-- ==================== MODALE ==================== -->
+
+    <!-- MODAL: ABOUT (O APLIKACJI, ZGŁOŚ BŁĄD, OCEŃ APLIKACJĘ) -->
+    <div id="modal-about" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
+        <div onclick="closeModal('modal-about')" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
+        <div class="relative z-10 bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-accent-icon text-white font-extrabold flex items-center justify-center text-sm">P</span>
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-900 leading-tight">O aplikacji Parkuj u Sąsiada</h3>
+                        <p class="text-[11px] text-slate-500">Wersja v2.0.0 • Sąsiedzkie współdzielenie miejsc</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('modal-about')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold cursor-pointer">✕</button>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <strong>Parkuj u Sąsiada</strong> pomaga mieszkańcom bloków i osiedli wygodnie udostępniać wolne miejsca postojowe sąsiadom oraz gościom. Masz pomysł na ulepszenie lub zauważyłeś błąd? Daj nam znać bezpośrednio poniżej!
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <button type="button" onclick="openFeedbackFormModal('bug')" class="py-3 px-4 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer">
+                    <span>🐞</span>
+                    <span>Zgłoś błąd</span>
+                </button>
+                <button type="button" onclick="openFeedbackFormModal('review')" class="py-3 px-4 rounded-2xl btn-accent font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition cursor-pointer">
+                    <span>⭐</span>
+                    <span>Oceń aplikację</span>
+                </button>
+            </div>
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+                <span>Kontakt: admin@parkujusasiada.pl</span>
+                <button type="button" onclick="closeModal('modal-about'); openChangelogModal();" class="font-bold text-accent hover:underline cursor-pointer">Historia zmian →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: FORMULARZ ZGŁOSZENIA BŁĘDU / OPINII O APLIKACJI -->
+    <div id="modal-feedback" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
+        <div onclick="closeModal('modal-feedback')" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
+        <div class="relative z-10 bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="feedback-modal-title" class="text-lg font-extrabold text-slate-900">Zgłoś błąd</h3>
+                <button type="button" onclick="closeModal('modal-feedback')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold cursor-pointer">✕</button>
+            </div>
+            <form onsubmit="handleSendFeedback(event)" class="space-y-3">
+                <input type="hidden" id="feedback-type" value="bug">
+                <div id="feedback-rating-wrap" class="hidden space-y-1">
+                    <label class="block text-xs font-bold text-slate-600">Twoja ocena aplikacji</label>
+                    <select id="feedback-rating" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold ring-accent">
+                        <option value="5/5 ⭐⭐⭐⭐⭐">⭐⭐⭐⭐⭐ (5/5 – Rewelacja!)</option>
+                        <option value="4/5 ⭐⭐⭐⭐">⭐⭐⭐⭐ (4/5 – Bardzo dobra)</option>
+                        <option value="3/5 ⭐⭐⭐">⭐⭐⭐ (3/5 – Dobra, mam sugestie)</option>
+                        <option value="2/5 ⭐⭐">⭐⭐ (2/5 – Wymaga poprawek)</option>
+                        <option value="1/5 ⭐">⭐ (1/5 – Słaba)</option>
+                    </select>
+                </div>
+                <div id="feedback-sender-email-wrap">
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Twój adres e-mail (do kopii lub odpowiedzi)</label>
+                    <input id="feedback-sender-email" type="email" placeholder="twoj@email.pl" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ring-accent">
+                </div>
+                <div>
+                    <label id="feedback-text-label" class="block text-xs font-bold text-slate-600 mb-1">Opis błędu lub sugestia *</label>
+                    <textarea id="feedback-text" rows="4" required placeholder="Opisz dokładnie co się wydarzyło lub podziel się swoją opinią..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ring-accent"></textarea>
+                </div>
+                <label class="flex items-center gap-2 text-xs text-slate-700 font-semibold cursor-pointer select-none">
+                    <input id="feedback-copy-me" type="checkbox" class="w-4 h-4 rounded accent-indigo-600">
+                    <span>Wyślij kopię na mój mail</span>
+                </label>
+                <button type="submit" class="w-full py-3 rounded-2xl btn-accent font-extrabold text-sm shadow-md cursor-pointer">
+                    ✉️ Wyślij na admin@parkujusasiada.pl
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ZARZĄDZANIE UPRAWNIENIAMI ADMINISTRATORSKIMI (SUPER ADMIN) -->
+    <div id="modal-admin-roles" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
+        <div onclick="closeModal('modal-admin-roles')" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
+        <div class="relative z-10 bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-extrabold text-slate-900">🛡️ Uprawnienia i role użytkowników</h3>
+                <button type="button" onclick="closeModal('modal-admin-roles')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold cursor-pointer">✕</button>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1 text-slate-600">
+                <div><strong class="text-slate-900">Super Administrator:</strong> pełny dostęp globalny, usuwanie bloków, nadawanie ról, Baza/SQL.</div>
+                <div><strong class="text-slate-900">Administrator Bloku:</strong> zarządzanie swoim blokiem, edycja linku FB, moderacja miejsc i rezerwacji.</div>
+                <div><strong class="text-slate-900">Moderator Wsparcia:</strong> podgląd zgłoszeń i wsparcie sąsiadów bez prawa usuwania bloków.</div>
+            </div>
+            <form onsubmit="handleGrantUserRole(event)" class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="min-w-0">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Adres e-mail użytkownika *</label>
+                        <input id="role-target-email" list="known-users-datalist" type="email" required placeholder="sasiad@przyklad.pl" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ring-accent">
+                        <datalist id="known-users-datalist"></datalist>
+                    </div>
+                    <div class="min-w-0">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Poziom uprawnień *</label>
+                        <select id="role-target-level" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold ring-accent">
+                            <option value="super_admin">Super Administrator</option>
+                            <option value="building_admin">Administrator Bloku</option>
+                            <option value="support_mod">Moderator Wsparcia</option>
+                            <option value="user">Użytkownik (odbierz uprawnienia)</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-2xl btn-accent font-extrabold text-xs sm:text-sm shadow-sm cursor-pointer">
+                    Zapisz uprawnienia użytkownika
+                </button>
+            </form>
+            <div class="pt-2 border-t border-slate-100 space-y-2">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Nadane role w systemie:</div>
+                <div id="assigned-roles-list" class="space-y-1.5 text-xs"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: UZUPEŁNIJ / EDYTUJ LINK DO GRUPY FB BLOKU -->
+    <div id="modal-edit-building-fb" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
+        <div onclick="closeModal('modal-edit-building-fb')" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
+        <div class="relative z-10 bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-extrabold text-slate-900">📘 Grupa Facebook bloku</h3>
+                <button type="button" onclick="closeModal('modal-edit-building-fb')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold cursor-pointer">✕</button>
+            </div>
+            <form onsubmit="handleSaveBuildingFbUrl(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Link do grupy Facebook wspólnoty</label>
+                    <input id="edit-building-fb-url" type="url"
+                        title="Służy to temu, żeby ułatwić udostępnienie informacji o dostępności miejsca"
+                        placeholder="https://www.facebook.com/groups/..."
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ring-accent">
+                    <p class="text-[11px] text-slate-500 mt-1.5">Służy to temu, żeby ułatwić udostępnienie informacji o dostępności miejsca sąsiadom na Facebooku.</p>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-2xl btn-accent font-extrabold text-sm shadow-md cursor-pointer">
+                    Zapisz link do grupy FB
+                </button>
+            </form>
+        </div>
+    </div>
 
     <!-- MODAL: REZERWACJA MIEJSCA -->
     <div id="modal-book-spot" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
@@ -470,11 +620,11 @@
                 <input type="hidden" id="book-availability-id">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div class="min-w-0">
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Początek (DD.MM.YYYY HH:MM)</label>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Początek</label>
                         <input id="book-start" type="datetime-local" onchange="recalculateBookingPrice()" required class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold ring-accent">
                     </div>
                     <div class="min-w-0">
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Koniec (DD.MM.YYYY HH:MM)</label>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Koniec</label>
                         <input id="book-end" type="datetime-local" onchange="recalculateBookingPrice()" required class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold ring-accent">
                     </div>
                 </div>
@@ -560,7 +710,7 @@
         </div>
     </div>
 
-    <!-- MODAL: DODAJ / EDYTUJ OKNO DOSTĘPNOŚCI (PEŁNE GODZINY, DD.MM.YYYY) -->
+    <!-- MODAL: DODAJ / EDYTUJ OKNO DOSTĘPNOŚCI (PEŁNE GODZINY, BEZ ZBĘDNEGO FORMATU W ETYKIETACH) -->
     <div id="modal-availability-form" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
         <div onclick="closeModal('modal-availability-form')" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
         <div class="relative z-10 bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
@@ -573,7 +723,7 @@
                 <input type="hidden" id="avail-edit-id">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div class="min-w-0">
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Data od (DD.MM.YYYY)</label>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Data od</label>
                         <input id="avail-start-date" type="date" required class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold ring-accent">
                     </div>
                     <div class="min-w-0">
@@ -583,7 +733,7 @@
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div class="min-w-0">
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Data do (DD.MM.YYYY)</label>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Data do</label>
                         <input id="avail-end-date" type="date" required class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold ring-accent">
                     </div>
                     <div class="min-w-0">
@@ -627,12 +777,15 @@
             </div>
             <form onsubmit="handleCreateBuilding(event)" class="space-y-3">
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">Nazwa bloku / adres (np. Zauchy 7) *</label>
-                    <input id="new-building-name" type="text" required placeholder="np. ul. Zauchy 7" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ring-accent">
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Nazwa bloku / adres *</label>
+                    <input id="new-building-name" type="text" required placeholder="Ulica / Numer bloku" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ring-accent">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">Link do grupy Facebook wspólnoty (opcjonalnie)</label>
-                    <input id="new-building-fb-url" type="url" placeholder="https://www.facebook.com/groups/..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ring-accent">
+                    <input id="new-building-fb-url" type="url"
+                        title="Służy to temu, żeby ułatwić udostępnienie informacji o dostępności miejsca"
+                        placeholder="https://www.facebook.com/groups/..."
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm ring-accent">
                     <p class="text-[11px] text-slate-400 mt-1">Jeśli podasz link, udostępnianie wolnych miejsc przekieruje bezpośrednio na grupę wspólnoty.</p>
                 </div>
                 <div id="duplicate-building-box" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-2"></div>
@@ -652,7 +805,7 @@
             <form onsubmit="handleJoinBuildingByCode(event)" class="space-y-3">
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">Kod zaproszenia od sąsiada</label>
-                    <input id="join-building-code" type="text" required placeholder="np. ZAUCHY7-920" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono uppercase ring-accent">
+                    <input id="join-building-code" type="text" required placeholder="np. SLONECZNA14-920" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono uppercase ring-accent">
                 </div>
                 <button type="submit" class="w-full py-3 rounded-2xl btn-accent font-extrabold text-sm shadow-md cursor-pointer">Dołącz do bloku</button>
             </form>
@@ -685,7 +838,7 @@
         <div class="relative z-10 bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
             <div class="flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2">
-                    <span class="px-2.5 py-1 rounded-full badge-accent font-extrabold text-xs">v1.9.1</span>
+                    <span class="px-2.5 py-1 rounded-full badge-accent font-extrabold text-xs">v2.0.0</span>
                     <h3 class="text-lg font-extrabold text-slate-900">Co nowego w aplikacji?</h3>
                 </div>
                 <button type="button" onclick="closeModal('modal-changelog')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold cursor-pointer">✕</button>
@@ -719,7 +872,7 @@
         </div>
     </div>
 
-    <!-- MODAL: KONFIGURACJA BAZY SUPABASE / SQL (TYLKO ADMINISTRATOR) -->
+    <!-- MODAL: KONFIGURACJA BAZY SUPABASE / SQL (TYLKO SUPER ADMINISTRATOR) -->
     <div id="modal-db-config" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
         <div onclick="closeModal('modal-db-config')" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
         <div class="relative z-10 bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
@@ -742,7 +895,7 @@
             </div>
             <div>
                 <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-xs font-bold text-slate-700">Aktualny skrypt SQL (tabele + RLS + czat 1-na-1 + Admin):</span>
+                    <span class="text-xs font-bold text-slate-700">Aktualny skrypt SQL (tabele + role + RLS + czat 1-na-1):</span>
                     <button type="button" onclick="copySqlScript()" class="px-3 py-1 rounded-lg bg-slate-800 text-white text-xs font-bold cursor-pointer">Kopiuj SQL</button>
                 </div>
                 <textarea id="sql-script-box" readonly rows="10" class="w-full p-3 rounded-2xl bg-slate-900 text-emerald-300 font-mono text-[11px]"></textarea>
@@ -752,16 +905,34 @@
 
     <script>
         // ==================== STAŁE I KONFIGURACJA ====================
-        const APP_VERSION = '1.9.1';
-        const ADMIN_EMAIL = 'parkujusasiada@gmail.com';
+        const APP_VERSION = '2.0.0';
+        const PRIMARY_SUPER_ADMIN_EMAIL = 'parkujusasiada@gmail.com';
+        const SUPPORT_INBOX_EMAIL = 'admin@parkujusasiada.pl';
 
         const DEFAULT_SUPABASE_URL = 'https://zopkfvqfxxksgovhcxrc.supabase.co';
         const DEFAULT_SUPABASE_KEY = 'sb_publishable_U0xNEseKCVTqbhOVBoBIWA_l9W5I1Ro';
 
+        const ROLE_LABELS = {
+            super_admin: 'Super Administrator',
+            building_admin: 'Administrator Bloku',
+            support_mod: 'Moderator Wsparcia',
+            user: 'Użytkownik'
+        };
+
         const CHANGELOG_HISTORY = [
             {
+                version: '2.0.0',
+                label: 'Wersja 2.0.0 (Aktualna)',
+                items: [
+                    '<strong>Usuwanie bloku i system ról administratorskich:</strong> Super Administrator może usunąć dowolny blok oraz nadawać poziom uprawnień (<em>Super Administrator</em>, <em>Administrator Bloku</em>, <em>Moderator Wsparcia</em>) innym użytkownikom.',
+                    '<strong>Sekcja About – Zgłoś błąd oraz Oceń aplikację:</strong> Każdy użytkownik może wysłać zgłoszenie błędu lub ocenę bezpośrednio na adres <code>admin@parkujusasiada.pl</code> z opcją wysłania kopii na własny e-mail.',
+                    '<strong>Uzupełnianie linku do grupy Facebook bloku:</strong> Dodano przycisk edycji linku FB na pasku aktywnego budynku wraz z podpowiedzią po najechaniu myszką.',
+                    '<strong>Uproszczone etykiety formularzy:</strong> Usunięto zbędne dopiski formatu daty nad polami oraz zmieniono sugestię nazwy bloku na <em>Ulica / Numer bloku</em>.'
+                ]
+            },
+            {
                 version: '1.9.1',
-                label: 'Wersja 1.9.1 (Aktualna)',
+                label: 'Wersja 1.9.1',
                 items: [
                     '<strong>Naprawa błędu składniowego JavaScript:</strong> Przywrócono pełne działanie przycisków logowania, motywów kolorystycznych oraz zakładek aplikacji.'
                 ]
@@ -772,8 +943,7 @@
                 items: [
                     '<strong>Płatności BLIK i kalkulator kwoty za dni:</strong> Zastąpiono <em>Postaw kawę</em> płatnością BLIK na telefon (z automatycznym kopiowaniem numeru telefonu miejsca) oraz automatycznym wyliczaniem łącznej opłaty za liczbę dni rezerwacji.',
                     '<strong>Zaznaczanie godzin dostępności bezpośrednio na Timeline:</strong> Właściciel może kliknąć lub przeciągnąć po godzinach w wierszu swojego miejsca, aby od razu opublikować wolny termin.',
-                    '<strong>Link do grupy Facebook wspólnoty:</strong> Możliwość podania adresu grupy FB przy tworzeniu bloku oraz gotowa treść ogłoszenia z linkiem do rezerwacji konkretnego miejsca.',
-                    '<strong>Powiadomienia e-mail i Switch User dla Admina:</strong> Automatyczne powiadomienia mailowe przy rezerwacji, odwołaniu i rezygnacji, przełącznik <em>Switch User</em> na koncie administratora, walidacja 9 cyfr telefonu, spójny mobilny UX oraz dokładny licznik nieprzeczytanych wiadomości.'
+                    '<strong>Link do grupy Facebook wspólnoty i powiadomienia e-mail:</strong> Automatyczne powiadomienia mailowe przy rezerwacji, odwołaniu i rezygnacji oraz przełącznik <em>Switch User</em> na koncie administratora.'
                 ]
             },
             {
@@ -781,38 +951,26 @@
                 label: 'Wersja 1.8.4',
                 items: [
                     '<strong>Rezerwacja wyłącznie w ramach udostępnionych slotów:</strong> Zablokowano możliwość rezerwowania nieudostępnionych dni i godzin na osi czasu oraz w formularzu rezerwacji.',
-                    '<strong>Nakładanie się pasków rezerwacji na pasek dostępności:</strong> Pasek rezerwacji wyświetla się teraz bezpośrednio na pasku udostępnienia, pokazując zarówno cały udostępniony zakres, jak i zajęty wycinek.',
-                    '<strong>Rezerwowanie miejsc sąsiadów przez właścicieli:</strong> Osoba udostępniająca własne miejsce może teraz swobodnie rezerwować wolne miejsca innych sąsiadów w budynku.',
-                    '<strong>Podpowiedzi poziomów w bloku i spójność kolorystyczna osi czasu:</strong> Automatyczne podpowiadanie zdefiniowanych poziomów garażu przy dodawaniu miejsca oraz dopasowanie osi czasu do wybranego motywu kolorystycznego.'
+                    '<strong>Nakładanie się pasków rezerwacji na pasek dostępności:</strong> Pasek rezerwacji wyświetla się teraz bezpośrednio na pasku udostępnienia.'
                 ]
             },
             {
                 version: '1.8.3',
                 label: 'Wersja 1.8.3',
                 items: [
-                    '<strong>Przywrócenie kart miejsc pod osią czasu:</strong> Pod siatką 7-dniową ponownie widoczne są karty każdego miejsca w bloku z uwagami dojazdowymi, przyciskiem <em>Napisz do właściciela</em> oraz listą wolnych okien do rezerwacji jednym kliknięciem.',
-                    '<strong>Pełna lista bloków dla Administratora:</strong> Dodano rozwijany podgląd wszystkich budynków w systemie (z kodem zaproszenia i liczbą miejsc) oraz szybkie przełączanie widoku.'
+                    '<strong>Przywrócenie kart miejsc pod osią czasu:</strong> Pod siatką 7-dniową widoczne są karty każdego miejsca w bloku z uwagami dojazdowymi oraz przyciskiem <em>Napisz do właściciela</em>.'
                 ]
             },
             {
                 version: '1.8.1',
                 label: 'Wersja 1.8.1',
                 items: [
-                    '<strong>Przycinanie wolnych okien na osi czasu:</strong> Gdy część dnia jest już zarezerwowana przez sąsiada, zielony pasek „Wolne” pokazuje wyłącznie pozostałe, faktycznie wolne godziny.',
-                    '<strong>Ochrona aktywnych rezerwacji przy edycji grafiku:</strong> Właściciel nie skróci dostępności w sposób kolidujący z istniejącą rezerwacją sąsiada.',
-                    '<strong>Poprawka powitania po wylogowaniu i czatu administratora:</strong> Zachowanie kontekstu linku zaproszenia po wylogowaniu oraz pełna lista wątków dla konta administratora.'
-                ]
-            },
-            {
-                version: '1.7.0',
-                label: 'Wersja 1.7.0',
-                items: [
-                    '<strong>Poprawki mobilne i iOS PWA:</strong> Dodano ikonę PNG na ekran główny iPhone’a, bezpieczne marginesy dla powiadomień oraz przycisk zamknięcia czatu.'
+                    '<strong>Przycinanie wolnych okien na osi czasu:</strong> Gdy część dnia jest już zarezerwowana przez sąsiada, zielony pasek „Wolne” pokazuje wyłącznie pozostałe, faktycznie wolne godziny.'
                 ]
             }
         ];
 
-        const SQL_SETUP_SCRIPT = `-- Pełny skrypt SQL dla Parkuj u Sąsiada (v1.9.1)
+        const SQL_SETUP_SCRIPT = `-- Pełny skrypt SQL dla Parkuj u Sąsiada (v2.0.0)
 CREATE TABLE IF NOT EXISTS buildings (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
@@ -827,6 +985,13 @@ CREATE TABLE IF NOT EXISTS building_members (
   user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
   joined_at TIMESTAMPTZ DEFAULT now(),
   PRIMARY KEY (building_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS user_roles (
+  email TEXT PRIMARY KEY,
+  role TEXT NOT NULL DEFAULT 'user',
+  granted_by TEXT,
+  updated_at TIMESTAMPTZ DEFAULT now()
 );
 
 CREATE TABLE IF NOT EXISTS parking_spots (
@@ -884,7 +1049,6 @@ CREATE TABLE IF NOT EXISTS messages (
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
--- Bezpieczne migracje kolumn dla istniejących baz:
 ALTER TABLE buildings ADD COLUMN IF NOT EXISTS fb_group_url TEXT;
 ALTER TABLE parking_spots ADD COLUMN IF NOT EXISTS blik_phone TEXT;
 ALTER TABLE parking_spots ADD COLUMN IF NOT EXISTS daily_rate NUMERIC DEFAULT 0;
@@ -901,6 +1065,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO authenticated;
 
 ALTER TABLE buildings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE building_members ENABLE ROW LEVEL SECURITY;
+ALTER TABLE user_roles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE parking_spots ENABLE ROW LEVEL SECURITY;
 ALTER TABLE availabilities ENABLE ROW LEVEL SECURITY;
 ALTER TABLE bookings ENABLE ROW LEVEL SECURITY;
@@ -912,12 +1077,39 @@ CREATE POLICY "Read buildings by invite or membership" ON buildings FOR SELECT T
 DROP POLICY IF EXISTS "Insert buildings authenticated" ON buildings;
 CREATE POLICY "Insert buildings authenticated" ON buildings FOR INSERT TO authenticated WITH CHECK (auth.uid() = created_by);
 
+DROP POLICY IF EXISTS "Update buildings by creator or admin" ON buildings;
+CREATE POLICY "Update buildings by creator or admin" ON buildings FOR UPDATE TO authenticated USING (
+  auth.uid() = created_by
+  OR (auth.jwt() ->> 'email') = 'parkujusasiada@gmail.com'
+  OR EXISTS (SELECT 1 FROM user_roles ur WHERE ur.email = (auth.jwt() ->> 'email') AND ur.role IN ('super_admin', 'building_admin'))
+  OR EXISTS (SELECT 1 FROM building_members bm WHERE bm.building_id = buildings.id AND bm.user_id = auth.uid())
+);
+
+DROP POLICY IF EXISTS "Delete buildings by super admin" ON buildings;
+CREATE POLICY "Delete buildings by super admin" ON buildings FOR DELETE TO authenticated USING (
+  (auth.jwt() ->> 'email') = 'parkujusasiada@gmail.com'
+  OR EXISTS (SELECT 1 FROM user_roles ur WHERE ur.email = (auth.jwt() ->> 'email') AND ur.role = 'super_admin')
+);
+
 DROP POLICY IF EXISTS "Manage own memberships" ON building_members;
 CREATE POLICY "Manage own memberships" ON building_members FOR ALL TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Read user roles" ON user_roles;
+CREATE POLICY "Read user roles" ON user_roles FOR SELECT TO authenticated USING (true);
+
+DROP POLICY IF EXISTS "Manage user roles by super admin" ON user_roles;
+CREATE POLICY "Manage user roles by super admin" ON user_roles FOR ALL TO authenticated USING (
+  (auth.jwt() ->> 'email') = 'parkujusasiada@gmail.com'
+  OR EXISTS (SELECT 1 FROM user_roles ur WHERE ur.email = (auth.jwt() ->> 'email') AND ur.role = 'super_admin')
+) WITH CHECK (
+  (auth.jwt() ->> 'email') = 'parkujusasiada@gmail.com'
+  OR EXISTS (SELECT 1 FROM user_roles ur WHERE ur.email = (auth.jwt() ->> 'email') AND ur.role = 'super_admin')
+);
 
 DROP POLICY IF EXISTS "Read spots in joined buildings" ON parking_spots;
 CREATE POLICY "Read spots in joined buildings" ON parking_spots FOR SELECT TO authenticated USING (
   (auth.jwt() ->> 'email') = 'parkujusasiada@gmail.com'
+  OR EXISTS (SELECT 1 FROM user_roles ur WHERE ur.email = (auth.jwt() ->> 'email') AND ur.role = 'super_admin')
   OR EXISTS (SELECT 1 FROM building_members bm WHERE bm.building_id = parking_spots.building_id AND bm.user_id = auth.uid())
 );
 
@@ -927,6 +1119,7 @@ CREATE POLICY "Manage own spots" ON parking_spots FOR ALL TO authenticated USING
 DROP POLICY IF EXISTS "Read availabilities in joined buildings" ON availabilities;
 CREATE POLICY "Read availabilities in joined buildings" ON availabilities FOR SELECT TO authenticated USING (
   (auth.jwt() ->> 'email') = 'parkujusasiada@gmail.com'
+  OR EXISTS (SELECT 1 FROM user_roles ur WHERE ur.email = (auth.jwt() ->> 'email') AND ur.role = 'super_admin')
   OR EXISTS (SELECT 1 FROM parking_spots ps JOIN building_members bm ON bm.building_id = ps.building_id WHERE ps.id = availabilities.spot_id AND bm.user_id = auth.uid())
 );
 
@@ -940,6 +1133,7 @@ CREATE POLICY "Manage own spot availabilities" ON availabilities FOR ALL TO auth
 DROP POLICY IF EXISTS "Read bookings in joined buildings" ON bookings;
 CREATE POLICY "Read bookings in joined buildings" ON bookings FOR SELECT TO authenticated USING (
   (auth.jwt() ->> 'email') = 'parkujusasiada@gmail.com'
+  OR EXISTS (SELECT 1 FROM user_roles ur WHERE ur.email = (auth.jwt() ->> 'email') AND ur.role = 'super_admin')
   OR EXISTS (SELECT 1 FROM parking_spots ps JOIN building_members bm ON bm.building_id = ps.building_id WHERE ps.id = bookings.spot_id AND bm.user_id = auth.uid())
 );
 
@@ -956,8 +1150,11 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
   auth.uid() = neighbor_id
   OR auth.uid() = sender_id
   OR (auth.jwt() ->> 'email') = 'parkujusasiada@gmail.com'
+  OR EXISTS (SELECT 1 FROM user_roles ur WHERE ur.email = (auth.jwt() ->> 'email') AND ur.role = 'super_admin')
   OR EXISTS (SELECT 1 FROM parking_spots ps WHERE ps.id = messages.spot_id AND ps.owner_id = auth.uid())
-) WITH CHECK (auth.uid() = sender_id);`;
+) WITH CHECK (auth.uid() = sender_id);
+
+NOTIFY pgrst, 'reload schema';`;
 
         // ==================== STAN GLOBALNY ====================
         let supabaseClient = null;
@@ -977,7 +1174,8 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             spots: [],
             availabilities: [],
             bookings: [],
-            messages: []
+            messages: [],
+            userRoles: []
         };
 
         let activeChatSpotId = null;
@@ -1061,6 +1259,36 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             box.select();
             document.execCommand('copy');
             showToast('Skopiowano skrypt SQL do schowka!', 'success');
+        }
+
+        // ==================== ROLE I POZIOMY UPRAWNIEŃ ====================
+        function getUserRoleForEmail(email) {
+            const clean = (email || '').toLowerCase().trim();
+            if (!clean) return 'user';
+            if (clean === PRIMARY_SUPER_ADMIN_EMAIL) return 'super_admin';
+            const found = state.userRoles.find(r => (r.email || '').toLowerCase() === clean);
+            return found ? found.role : 'user';
+        }
+
+        function getRealSessionRole() {
+            return authUser ? getUserRoleForEmail(authUser.email) : 'user';
+        }
+
+        function getActiveViewRole() {
+            return currentUser ? getUserRoleForEmail(currentUser.email) : 'user';
+        }
+
+        function isRealSuperAdmin() {
+            return getRealSessionRole() === 'super_admin';
+        }
+
+        function isActiveSuperAdmin() {
+            return getActiveViewRole() === 'super_admin';
+        }
+
+        function isAdminOrStaff() {
+            const r = getActiveViewRole();
+            return r === 'super_admin' || r === 'building_admin' || r === 'support_mod';
         }
 
         // ==================== IKONA PNG DLA IPHONE (APPLE TOUCH ICON) ====================
@@ -1296,14 +1524,6 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             showToast('Wylogowano pomyślnie.', 'info');
         }
 
-        function isRealAdminSession() {
-            return authUser && (authUser.email || '').toLowerCase() === ADMIN_EMAIL;
-        }
-
-        function isAdminUser() {
-            return currentUser && (currentUser.email || '').toLowerCase() === ADMIN_EMAIL;
-        }
-
         async function onUserAuthenticated() {
             document.getElementById('view-auth').classList.add('hidden');
             document.getElementById('view-app').classList.remove('hidden');
@@ -1314,21 +1534,6 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
 
             const chatBtn = document.getElementById('floating-chat-btn');
             chatBtn.classList.remove('hidden');
-
-            const dbBtn = document.getElementById('btn-db-config');
-            const adminBanner = document.getElementById('admin-banner');
-
-            if (isRealAdminSession()) {
-                dbBtn.classList.remove('hidden');
-                dbBtn.classList.add('flex');
-                adminBanner.classList.remove('hidden');
-            } else {
-                dbBtn.classList.add('hidden');
-                dbBtn.classList.remove('flex');
-                adminBanner.classList.add('hidden');
-            }
-
-            updateHeaderUserStatus();
 
             if (pendingInviteCode) {
                 await joinBuildingWithInviteCodeSilent(pendingInviteCode);
@@ -1362,16 +1567,50 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             }, 8000);
         }
 
-        function updateHeaderUserStatus() {
+        function updateAdminAndHeaderUI() {
             const el = document.getElementById('header-user-status');
+            const dbBtn = document.getElementById('btn-db-config');
+            const adminBanner = document.getElementById('admin-banner');
+            const roleBadge = document.getElementById('admin-role-badge');
+            const switchWrap = document.getElementById('admin-switch-wrap');
+            const rolesBtn = document.getElementById('btn-admin-roles');
+            const delActiveBuildingBtn = document.getElementById('btn-delete-active-building');
+
+            const realRole = getRealSessionRole();
+            const isSuper = realRole === 'super_admin';
+            const isStaff = realRole === 'super_admin' || realRole === 'building_admin' || realRole === 'support_mod';
+
+            if (isSuper) {
+                dbBtn.classList.remove('hidden');
+                dbBtn.classList.add('flex');
+                switchWrap.classList.remove('hidden');
+                rolesBtn.classList.remove('hidden');
+            } else {
+                dbBtn.classList.add('hidden');
+                dbBtn.classList.remove('flex');
+                switchWrap.classList.add('hidden');
+                rolesBtn.classList.add('hidden');
+            }
+
+            if (isStaff) {
+                adminBanner.classList.remove('hidden');
+                roleBadge.textContent = ROLE_LABELS[realRole] || 'Administrator';
+            } else {
+                adminBanner.classList.add('hidden');
+            }
+
+            if (delActiveBuildingBtn) {
+                delActiveBuildingBtn.classList.toggle('hidden', !(isSuper && activeBuildingId));
+            }
+
             if (!currentUser) {
                 el.textContent = 'Połączono z bazą';
                 return;
             }
-            if (isRealAdminSession() && currentUser.id !== authUser.id) {
+            if (isSuper && currentUser.id !== authUser.id) {
                 el.textContent = `Podgląd jako: ${currentUser.email}`;
-            } else if (isRealAdminSession()) {
-                el.textContent = `${currentUser.email} (Admin)`;
+            } else if (isStaff) {
+                el.textContent = `${currentUser.email} (${ROLE_LABELS[realRole]})`;
             } else {
                 el.textContent = currentUser.email;
             }
@@ -1382,8 +1621,17 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             if (!currentUser || !supabaseClient) return;
 
             try {
+                try {
+                    const { data: rolesData } = await supabaseClient.from('user_roles').select('*');
+                    state.userRoles = rolesData || [];
+                } catch (e) {
+                    state.userRoles = [];
+                }
+
+                updateAdminAndHeaderUI();
+
                 let buildingsList = [];
-                if (isRealAdminSession() && currentUser.id === authUser.id) {
+                if (isActiveSuperAdmin()) {
                     const { data, error } = await supabaseClient.from('buildings').select('*').order('created_at', { ascending: false });
                     if (error) throw error;
                     buildingsList = data || [];
@@ -1421,6 +1669,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                 showToast('Błąd pobierania danych: ' + (err.message || ''), 'error');
             }
 
+            updateAdminAndHeaderUI();
             renderBuildingSelector();
             renderAdminStats();
             renderTimeline();
@@ -1447,13 +1696,13 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
         }
 
         function renderAdminStats() {
-            if (!isRealAdminSession()) return;
+            if (!isAdminOrStaff()) return;
             const activeBookings = state.bookings.filter(b => b.status !== 'cancelled').length;
             document.getElementById('admin-global-stats').textContent =
                 `Bloki: ${state.buildings.length} | Miejsca: ${state.spots.length} | Aktywne rezerwacje: ${activeBookings}`;
 
             const userMap = new Map();
-            userMap.set(authUser.id, `${authUser.email} (Administrator)`);
+            userMap.set(authUser.id, `${authUser.email} (Twoje konto)`);
             state.spots.forEach(s => {
                 if (s.owner_id && s.owner_email) userMap.set(s.owner_id, s.owner_email);
             });
@@ -1472,21 +1721,28 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             }
 
             const overview = document.getElementById('admin-buildings-overview');
+            const canDeleteBuildings = isRealSuperAdmin();
             if (overview) {
                 overview.innerHTML = state.buildings.map(b => {
                     const bSpotsCount = state.spots.filter(s => s.building_id === b.id).length;
                     const isSelected = b.id === activeBuildingId;
                     return `
-                        <button type="button" onclick="handleBuildingChange('${b.id}')" class="text-left p-2.5 rounded-xl border ${isSelected ? 'bg-emerald-500/20 border-emerald-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'} transition cursor-pointer">
-                            <div class="font-bold truncate">${escapeHtml(b.name)}</div>
-                            <div class="text-[11px] text-slate-400 font-mono">Kod: ${escapeHtml(b.invite_code)} • Miejsca: ${bSpotsCount}</div>
-                        </button>`;
+                        <div class="p-2.5 rounded-xl border flex items-center justify-between gap-2 ${isSelected ? 'bg-emerald-500/20 border-emerald-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-300'}">
+                            <button type="button" onclick="handleBuildingChange('${b.id}')" class="text-left min-w-0 flex-1 cursor-pointer">
+                                <div class="font-bold truncate">${escapeHtml(b.name)}</div>
+                                <div class="text-[11px] text-slate-400 font-mono">Kod: ${escapeHtml(b.invite_code)} • Miejsca: ${bSpotsCount}</div>
+                            </button>
+                            ${canDeleteBuildings ? `
+                                <button type="button" onclick="deleteBuildingById('${b.id}')" class="p-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/40 text-rose-300 shrink-0 cursor-pointer" title="Usuń blok ${escapeHtml(b.name)}">
+                                    🗑️
+                                </button>` : ''}
+                        </div>`;
                 }).join('');
             }
         }
 
         async function handleAdminSwitchUser(selectedUserId) {
-            if (!isRealAdminSession()) return;
+            if (!isRealSuperAdmin()) return;
             if (selectedUserId === authUser.id) {
                 currentUser = { ...authUser };
             } else {
@@ -1496,7 +1752,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                 const email = spotMatch?.owner_email || bookMatch?.renter_email || msgMatch?.sender_email || 'uzytkownik@sasiad.pl';
                 currentUser = { id: selectedUserId, email };
             }
-            updateHeaderUserStatus();
+            updateAdminAndHeaderUI();
             await refreshAllData();
             showToast(`Przełączono widok na: ${currentUser.email}`, 'info');
         }
@@ -1506,11 +1762,94 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             if (el) el.classList.toggle('hidden');
         }
 
-        // ==================== BLOKI I ZAPROSZENIA ====================
+        // ==================== ZARZĄDZANIE UPRAWNIENIAMI (SUPER ADMIN) ====================
+        function openRolesModal() {
+            if (!isRealSuperAdmin()) return;
+            const emails = new Set();
+            state.spots.forEach(s => { if (s.owner_email) emails.add(s.owner_email.toLowerCase()); });
+            state.bookings.forEach(b => { if (b.renter_email) emails.add(b.renter_email.toLowerCase()); });
+            state.messages.forEach(m => { if (m.sender_email) emails.add(m.sender_email.toLowerCase()); });
+            const datalist = document.getElementById('known-users-datalist');
+            if (datalist) {
+                datalist.innerHTML = Array.from(emails).map(em => `<option value="${escapeHtml(em)}"></option>`).join('');
+            }
+            renderAssignedRolesList();
+            openModal('modal-admin-roles');
+        }
+
+        function renderAssignedRolesList() {
+            const box = document.getElementById('assigned-roles-list');
+            if (!box) return;
+
+            const allEntries = [
+                { email: PRIMARY_SUPER_ADMIN_EMAIL, role: 'super_admin', isSystem: true },
+                ...state.userRoles.filter(r => r.email.toLowerCase() !== PRIMARY_SUPER_ADMIN_EMAIL && r.role !== 'user')
+            ];
+
+            box.innerHTML = allEntries.map(r => `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <div class="min-w-0">
+                        <div class="font-bold text-slate-900 truncate">${escapeHtml(r.email)}</div>
+                        <div class="text-[11px] text-accent font-semibold">${ROLE_LABELS[r.role] || r.role}</div>
+                    </div>
+                    ${r.isSystem ? '<span class="text-[10px] text-slate-400 font-bold">Główny Admin</span>' : `
+                        <button type="button" onclick="revokeUserRole('${escapeHtml(r.email)}')" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-[11px] cursor-pointer">
+                            Odbierz
+                        </button>`}
+                </div>
+            `).join('');
+        }
+
+        async function handleGrantUserRole(e) {
+            e.preventDefault();
+            if (!isRealSuperAdmin()) return;
+            const email = document.getElementById('role-target-email').value.trim().toLowerCase();
+            const role = document.getElementById('role-target-level').value;
+            if (!email) return;
+
+            if (email === PRIMARY_SUPER_ADMIN_EMAIL && role !== 'super_admin') {
+                showToast('Nie można obniżyć uprawnień głównego administratora.', 'error');
+                return;
+            }
+
+            try {
+                if (role === 'user') {
+                    await revokeUserRole(email);
+                    return;
+                }
+                const { error } = await supabaseClient
+                    .from('user_roles')
+                    .upsert({ email, role, granted_by: authUser.email, updated_at: new Date().toISOString() });
+                if (error) throw error;
+
+                document.getElementById('role-target-email').value = '';
+                await refreshAllData();
+                renderAssignedRolesList();
+                showToast(`Nadano uprawnienia (${ROLE_LABELS[role]}) dla: ${email}`, 'success');
+            } catch (err) {
+                showToast('Błąd zapisu uprawnień (upewnij się, że uruchomiono SQL v2.0.0): ' + (err.message || ''), 'error');
+            }
+        }
+
+        async function revokeUserRole(email) {
+            if (!isRealSuperAdmin()) return;
+            try {
+                const { error } = await supabaseClient.from('user_roles').delete().eq('email', email.toLowerCase());
+                if (error) throw error;
+                await refreshAllData();
+                renderAssignedRolesList();
+                showToast(`Odebrano uprawnienia dla: ${email}`, 'info');
+            } catch (err) {
+                showToast('Błąd odbierania roli: ' + (err.message || ''), 'error');
+            }
+        }
+
+        // ==================== BLOKI, LINK FB BLOKU, USUWANIE I ZAPROSZENIA ====================
         function renderBuildingSelector() {
             const sel = document.getElementById('building-selector');
             const inviteBar = document.getElementById('building-invite-bar');
             const fbLinkEl = document.getElementById('active-building-fb-link');
+            const editFbLabel = document.getElementById('btn-edit-fb-label');
 
             if (state.buildings.length === 0) {
                 sel.innerHTML = '<option value="">-- Brak przypisanego bloku (Dodaj lub wpisz kod) --</option>';
@@ -1528,8 +1867,10 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
                 if (activeB.fb_group_url) {
                     fbLinkEl.href = activeB.fb_group_url;
                     fbLinkEl.classList.remove('hidden');
+                    editFbLabel.textContent = '✏️ Zmień link FB';
                 } else {
                     fbLinkEl.classList.add('hidden');
+                    editFbLabel.textContent = '+ Uzupełnij link FB';
                 }
                 inviteBar.classList.remove('hidden');
             } else {
@@ -1537,8 +1878,52 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             }
         }
 
+        function openEditBuildingFbModal() {
+            const activeB = state.buildings.find(b => b.id === activeBuildingId);
+            if (!activeB) return;
+            document.getElementById('edit-building-fb-url').value = activeB.fb_group_url || '';
+            openModal('modal-edit-building-fb');
+        }
+
+        async function handleSaveBuildingFbUrl(e) {
+            e.preventDefault();
+            if (!activeBuildingId) return;
+            const fbUrl = document.getElementById('edit-building-fb-url').value.trim();
+            try {
+                const { error } = await supabaseClient
+                    .from('buildings')
+                    .update({ fb_group_url: fbUrl || null })
+                    .eq('id', activeBuildingId);
+                if (error) throw error;
+                closeModal('modal-edit-building-fb');
+                await refreshAllData();
+                showToast('Zapisano link do grupy Facebook bloku!', 'success');
+            } catch (err) {
+                showToast('Błąd zapisu linku FB: ' + (err.message || ''), 'error');
+            }
+        }
+
+        async function deleteBuildingById(buildingId) {
+            if (!isRealSuperAdmin() || !buildingId) return;
+            const b = state.buildings.find(x => x.id === buildingId);
+            if (!b) return;
+            const confirmed = window.confirm(`Czy na pewno chcesz trwale usunąć blok „${b.name}” wraz ze wszystkimi przypisanymi miejscami i rezerwacjami?`);
+            if (!confirmed) return;
+
+            try {
+                const { error } = await supabaseClient.from('buildings').delete().eq('id', buildingId);
+                if (error) throw error;
+                if (activeBuildingId === buildingId) activeBuildingId = null;
+                await refreshAllData();
+                showToast(`Usunięto blok „${b.name}”.`, 'info');
+            } catch (err) {
+                showToast('Błąd usuwania bloku: ' + (err.message || ''), 'error');
+            }
+        }
+
         function handleBuildingChange(buildingId) {
             activeBuildingId = buildingId || null;
+            updateAdminAndHeaderUI();
             renderBuildingSelector();
             renderAdminStats();
             renderTimeline();
@@ -1680,7 +2065,59 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             showToast(toastMsg, 'success');
         }
 
-        // ==================== RESOURCE TIMELINE (7 DNI, PASKI 24H + INTERAKTYWNE ZAZNACZANIE GODZIN) ====================
+        // ==================== ZGŁOŚ BŁĄD / OCEŃ APLIKACJĘ (ABOUT) ====================
+        function openFeedbackFormModal(type) {
+            closeModal('modal-about');
+            document.getElementById('feedback-type').value = type;
+            const titleEl = document.getElementById('feedback-modal-title');
+            const ratingWrap = document.getElementById('feedback-rating-wrap');
+            const textLabel = document.getElementById('feedback-text-label');
+            const senderInput = document.getElementById('feedback-sender-email');
+
+            if (currentUser && currentUser.email) {
+                senderInput.value = currentUser.email;
+            }
+
+            if (type === 'review') {
+                titleEl.textContent = '⭐ Oceń aplikację Parkuj u Sąsiada';
+                ratingWrap.classList.remove('hidden');
+                textLabel.textContent = 'Twoja opinia lub pomysł na rozwój *';
+            } else {
+                titleEl.textContent = '🐞 Zgłoś błąd w aplikacji';
+                ratingWrap.classList.add('hidden');
+                textLabel.textContent = 'Opis błędu (co kliknąłeś i co się stało) *';
+            }
+            document.getElementById('feedback-text').value = '';
+            document.getElementById('feedback-copy-me').checked = Boolean(currentUser && currentUser.email);
+            openModal('modal-feedback');
+        }
+
+        function handleSendFeedback(e) {
+            e.preventDefault();
+            const type = document.getElementById('feedback-type').value;
+            const rating = document.getElementById('feedback-rating').value;
+            const senderEmail = document.getElementById('feedback-sender-email').value.trim();
+            const message = document.getElementById('feedback-text').value.trim();
+            const sendCopy = document.getElementById('feedback-copy-me').checked;
+
+            if (!message) return;
+
+            const isReview = type === 'review';
+            const subject = isReview
+                ? `Opinia o aplikacji Parkuj u Sąsiada (${rating})`
+                : `Zgłoszenie błędu – Parkuj u Sąsiada (${APP_VERSION})`;
+
+            let body = `${isReview ? `Ocena: ${rating}\n` : ''}Wersja aplikacji: ${APP_VERSION}\n`;
+            if (senderEmail) body += `Zgłaszający: ${senderEmail}\n`;
+            body += `\nTreść wiadomości:\n${message}\n`;
+
+            const ccParam = (sendCopy && senderEmail) ? `&cc=${encodeURIComponent(senderEmail)}` : '';
+            closeModal('modal-feedback');
+            showToast('Otwieram program pocztowy z gotową wiadomością do admin@parkujusasiada.pl...', 'success');
+            window.location.href = `mailto:${SUPPORT_INBOX_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}${ccParam}`;
+        }
+
+        // ==================== RESOURCE TIMELINE (7 DNI, PASKI 24H) ====================
         function shiftTimelineDays(days) {
             timelineStartDate = new Date(timelineStartDate.getTime() + days * 86400000);
             renderTimeline();
@@ -1957,7 +2394,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
 
                         const isMyBooking = book.renter_id === currentUser.id;
                         const isPending = book.status === 'pending';
-                        const canSeeRenterDetails = isMySpot || isAdminUser();
+                        const canSeeRenterDetails = isMySpot || isAdminOrStaff();
 
                         let barClasses = 'bg-slate-600/95 hover:bg-slate-700 text-white border border-slate-700';
                         let barText = `Zajęte ${labelTime}`;
@@ -2007,7 +2444,6 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             html += `</div></div>`;
             container.innerHTML = html;
 
-            // Renderowanie kart miejsc pod osią czasu
             cardsContainer.innerHTML = spots.map(spot => {
                 const isMySpot = spot.owner_id === currentUser.id;
                 const spotBookings = state.bookings.filter(b => b.spot_id === spot.id && b.status !== 'cancelled');
@@ -2307,7 +2743,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             const avail = state.availabilities.find(a => a.id === book.availability_id);
             const isOwner = spot && spot.owner_id === currentUser.id;
             const isRenter = book.renter_id === currentUser.id;
-            const canSeeContact = isOwner || isRenter || isAdminUser();
+            const canSeeContact = isOwner || isRenter || isAdminOrStaff();
             const blikPhone = getEffectiveBlikPhone(avail, spot);
 
             const content = document.getElementById('booking-details-content');
@@ -2415,7 +2851,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             const spotsList = document.getElementById('owner-spots-list');
             const bookingsList = document.getElementById('owner-incoming-bookings');
 
-            const visibleSpots = isRealAdminSession() && currentUser.id === authUser.id
+            const visibleSpots = isActiveSuperAdmin()
                 ? state.spots
                 : state.spots.filter(s => s.owner_id === currentUser.id && (!activeBuildingId || s.building_id === activeBuildingId));
 
@@ -2911,7 +3347,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
             if (!currentUser) return 0;
             const spot = state.spots.find(s => s.id === spotId);
             if (!spot) return 0;
-            if (activeBuildingId && spot.building_id !== activeBuildingId && !isAdminUser()) return 0;
+            if (activeBuildingId && spot.building_id !== activeBuildingId && !isAdminOrStaff()) return 0;
 
             const map = getLastReadMap();
             return state.messages.filter(m => {
@@ -2941,7 +3377,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
         }
 
         function openChatDrawer() {
-            const buildingSpots = isAdminUser()
+            const buildingSpots = isAdminOrStaff()
                 ? state.spots
                 : state.spots.filter(s => s.building_id === activeBuildingId);
 
@@ -2984,7 +3420,7 @@ CREATE POLICY "Read and send messages in joined buildings" ON messages FOR ALL T
 
             if (!spot) return;
 
-            const isOwnerOrAdmin = isAdminUser() || spot.owner_id === currentUser.id;
+            const isOwnerOrAdmin = isAdminOrStaff() || spot.owner_id === currentUser.id;
 
             if (!isOwnerOrAdmin) {
                 activeChatNeighborId = currentUser.id;
