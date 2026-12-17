@@ -195,7 +195,7 @@
                     <div class="flex items-center gap-1.5">
                         <span class="font-extrabold text-sm sm:text-base tracking-tight truncate">Parkuj u Sąsiada</span>
                         <button type="button" onclick="event.stopPropagation(); openChangelogModal();" class="text-[10px] sm:text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 px-1.5 sm:px-2 py-0.5 rounded-full transition cursor-pointer shrink-0" title="Zobacz co nowego">
-                            v2.2.0
+                            v2.3.0
                         </button>
                     </div>
                     <p id="header-user-status" class="text-[10px] sm:text-xs text-slate-400 truncate max-w-[130px] sm:max-w-[260px]">Połączono z bazą</p>
@@ -241,51 +241,236 @@
     <!-- GŁÓWNA TREŚĆ APLIKACJI -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-24">
 
-        <!-- EKRAN 1: LOGOWANIE OTP -->
-        <section id="view-auth" class="max-w-md mx-auto mt-4 sm:mt-10 bg-white rounded-3xl shadow-xl border border-slate-200/80 p-6 sm:p-8">
-            <div class="text-center mb-6">
-                <div class="w-16 h-16 rounded-2xl bg-accent-icon mx-auto flex items-center justify-center shadow-lg mb-4">
-                    <svg class="w-10 h-10 text-white" viewBox="0 0 100 100" fill="none">
-                        <rect x="58" y="10" width="32" height="32" rx="8" fill="#10b981"/>
-                        <text x="74" y="33" font-family="Arial,sans-serif" font-weight="bold" font-size="23" fill="white" text-anchor="middle">P</text>
-                        <path d="M20 60 L29 42 C31 38 35 36 39 36 L54 36 C58 36 62 38 64 42 L73 60 L78 62 C82 63 84 67 84 71 L84 80 C84 83 82 85 79 85 L74 85 C71 85 69 83 69 80 L69 77 L23 77 L23 80 C23 83 21 85 18 85 L13 85 C10 85 8 83 8 80 L8 71 C8 67 10 63 14 62 Z" fill="white"/>
-                        <circle cx="24" cy="67" r="5" fill="#1e293b"/>
-                        <circle cx="68" cy="67" r="5" fill="#1e293b"/>
-                        <path d="M32 44 L60 44 L65 56 L27 56 Z" fill="#cbd5e1"/>
-                    </svg>
+        <!-- EKRAN 1: LANDING PAGE + LOGOWANIE OTP (SPLIT-SCREEN) -->
+        <section id="view-auth" class="space-y-10 sm:space-y-14 py-2 sm:py-6">
+
+            <!-- 1. HERO SECTION (SPLIT-SCREEN) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+                <!-- Lewa kolumna: Przekaz wartości -->
+                <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full badge-accent text-xs font-extrabold shadow-2xs">
+                        <span>🚗 Sąsiedzka aplikacja parkingowa</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight leading-[1.2]">
+                        Twoje miejsce stoi puste? <span class="text-accent">Udostępnij je sąsiadowi.</span><br class="hidden sm:inline">
+                        Przyjeżdżają goście? Zaparkuj u sąsiada!
+                    </h1>
+                    <p class="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                        Prywatna tablica miejsc postojowych wyłącznie dla mieszkańców Twojego bloku. Zero obcych, zero chaosu na grupie na Facebooku, czysta sąsiedzka pomoc.
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-1">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white border border-slate-200 shadow-2xs text-xs font-bold text-slate-700">
+                            <span>🔒</span> Tylko dla mieszkańców
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white border border-slate-200 shadow-2xs text-xs font-bold text-slate-700">
+                            <span>🤝</span> Za darmo lub za <strong>BLIK</strong>
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white border border-slate-200 shadow-2xs text-xs font-bold text-slate-700">
+                            <span>⚡</span> Logowanie bez hasła
+                        </span>
+                    </div>
                 </div>
-                <h1 id="auth-welcome-title" class="text-2xl font-extrabold text-slate-900 tracking-tight">Zaloguj się, żeby założyć blok</h1>
-                <p id="auth-welcome-subtitle" class="text-sm text-slate-500 mt-1.5">Utwórz prywatną przestrzeń dla swojego budynku lub dołącz kodem od sąsiada.</p>
+
+                <!-- Prawa kolumna: Karta logowania OTP -->
+                <div class="lg:col-span-5">
+                    <div class="max-w-md mx-auto bg-white rounded-3xl shadow-xl border border-slate-200/80 p-6 sm:p-8">
+                        <div class="text-center mb-5">
+                            <div class="w-14 h-14 rounded-2xl bg-accent-icon mx-auto flex items-center justify-center shadow-lg mb-3">
+                                <svg class="w-9 h-9 text-white" viewBox="0 0 100 100" fill="none">
+                                    <rect x="58" y="10" width="32" height="32" rx="8" fill="#10b981"/>
+                                    <text x="74" y="33" font-family="Arial,sans-serif" font-weight="bold" font-size="23" fill="white" text-anchor="middle">P</text>
+                                    <path d="M20 60 L29 42 C31 38 35 36 39 36 L54 36 C58 36 62 38 64 42 L73 60 L78 62 C82 63 84 67 84 71 L84 80 C84 83 82 85 79 85 L74 85 C71 85 69 83 69 80 L69 77 L23 77 L23 80 C23 83 21 85 18 85 L13 85 C10 85 8 83 8 80 L8 71 C8 67 10 63 14 62 Z" fill="white"/>
+                                    <circle cx="24" cy="67" r="5" fill="#1e293b"/>
+                                    <circle cx="68" cy="67" r="5" fill="#1e293b"/>
+                                    <path d="M32 44 L60 44 L65 56 L27 56 Z" fill="#cbd5e1"/>
+                                </svg>
+                            </div>
+                            <h2 id="auth-welcome-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Zaloguj się, żeby założyć blok</h2>
+                            <p id="auth-welcome-subtitle" class="text-xs sm:text-sm text-slate-500 mt-1">Utwórz prywatną przestrzeń dla swojego budynku lub dołącz kodem od sąsiada.</p>
+                        </div>
+
+                        <!-- Krok A: Wpisanie adresu e-mail -->
+                        <form id="form-send-otp" onsubmit="handleSendOtp(event)" class="space-y-4">
+                            <div>
+                                <label for="auth-email" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Twój adres e-mail</label>
+                                <input id="auth-email" type="email" required placeholder="jan.kowalski@przyklad.pl" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base ring-accent transition">
+                            </div>
+                            <button id="btn-send-otp" type="submit" class="w-full py-3.5 px-4 rounded-2xl btn-accent font-bold text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                                <span>Wyślij jednorazowy kod na e-mail</span>
+                            </button>
+                        </form>
+
+                        <!-- Krok B: Weryfikacja 6-cyfrowego kodu OTP -->
+                        <form id="form-verify-otp" onsubmit="handleVerifyOtp(event)" class="hidden space-y-4">
+                            <div class="p-3.5 rounded-2xl badge-accent text-xs leading-relaxed">
+                                Wysłaliśmy jednorazowy kod autoryzacyjny na adres <strong id="otp-sent-email"></strong>. Sprawdź skrzynkę (oraz folder Spam).
+                            </div>
+                            <div>
+                                <label for="auth-otp-code" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Kod z wiadomości e-mail</label>
+                                <input id="auth-otp-code" type="text" inputmode="numeric" autocomplete="one-time-code" required placeholder="123456" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-center text-xl font-bold tracking-[0.25em] ring-accent transition">
+                            </div>
+                            <button id="btn-verify-otp" type="submit" class="w-full py-3.5 px-4 rounded-2xl btn-accent font-bold text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer">
+                                <span>Zatwierdź kod i wejdź</span>
+                            </button>
+                            <div class="text-center">
+                                <button type="button" onclick="resetOtpStep()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 underline cursor-pointer">Wpisz inny adres e-mail</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
             </div>
 
-            <!-- Krok A: Wpisanie adresu e-mail -->
-            <form id="form-send-otp" onsubmit="handleSendOtp(event)" class="space-y-4">
-                <div>
-                    <label for="auth-email" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Twój adres e-mail</label>
-                    <input id="auth-email" type="email" required placeholder="jan.kowalski@przyklad.pl" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base ring-accent transition">
-                </div>
-                <button id="btn-send-otp" type="submit" class="w-full py-3.5 px-4 rounded-2xl btn-accent font-bold text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-                    <span>Wyślij jednorazowy kod na e-mail</span>
-                </button>
-            </form>
-
-            <!-- Krok B: Weryfikacja 6-cyfrowego kodu OTP -->
-            <form id="form-verify-otp" onsubmit="handleVerifyOtp(event)" class="hidden space-y-4">
-                <div class="p-3.5 rounded-2xl badge-accent text-xs leading-relaxed">
-                    Wysłaliśmy jednorazowy kod autoryzacyjny na adres <strong id="otp-sent-email"></strong>. Sprawdź skrzynkę (oraz folder Spam).
-                </div>
-                <div>
-                    <label for="auth-otp-code" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Kod z wiadomości e-mail</label>
-                    <input id="auth-otp-code" type="text" inputmode="numeric" autocomplete="one-time-code" required placeholder="123456" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-center text-xl font-bold tracking-[0.25em] ring-accent transition">
-                </div>
-                <button id="btn-verify-otp" type="submit" class="w-full py-3.5 px-4 rounded-2xl btn-accent font-bold text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer">
-                    <span>Zatwierdź kod i wejdź</span>
-                </button>
+            <!-- 2. JAK TO DZIAŁA? – MINI-KOMIKS SĄSIEDZKI (3 KADRY) -->
+            <div class="space-y-4">
                 <div class="text-center">
-                    <button type="button" onclick="resetOtpStep()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 underline cursor-pointer">Wpisz inny adres e-mail</button>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Jak to działa?</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Prosta sąsiedzka historia w 3 krótkich krokach</p>
                 </div>
-            </form>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Kadr 1 -->
+                    <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-col gap-3">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2.5 py-1 rounded-full badge-accent text-[11px] font-extrabold">Kadr 1</span>
+                            <span class="text-xs font-bold text-slate-500">Kasia (m. 12)</span>
+                        </div>
+                        <div class="h-16 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-3xl gap-2">
+                            <span>🚗</span><span class="text-lg">➡️</span><span>🏖️</span>
+                        </div>
+                        <p class="text-xs sm:text-sm font-semibold text-slate-800 bg-slate-50 p-3 rounded-2xl border border-slate-200/70 italic">
+                            „Wyjeżdżam na weekend. Wrzucam moje miejsce -1/38 do apki!”
+                        </p>
+                    </div>
+                    <!-- Kadr 2 -->
+                    <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-col gap-3">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2.5 py-1 rounded-full badge-accent text-[11px] font-extrabold">Kadr 2</span>
+                            <span class="text-xs font-bold text-slate-500">Tomek (m. 4)</span>
+                        </div>
+                        <div class="h-16 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-3xl gap-2">
+                            <span>👨‍👩‍👧</span><span class="text-lg">📱</span><span>✅</span>
+                        </div>
+                        <p class="text-xs sm:text-sm font-semibold text-slate-800 bg-slate-50 p-3 rounded-2xl border border-slate-200/70 italic">
+                            „Idealnie dla moich gości! Klikam wolny pasek i rezerwuję.”
+                        </p>
+                    </div>
+                    <!-- Kadr 3 -->
+                    <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-col gap-3">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-extrabold">Kadr 3</span>
+                            <span class="text-xs font-bold text-slate-500">Win-Win (Razem)</span>
+                        </div>
+                        <div class="h-16 rounded-2xl bg-emerald-50/50 border border-emerald-100 flex items-center justify-center text-3xl gap-2">
+                            <span>🤝</span><span class="text-lg">🅿️</span><span>📲</span>
+                        </div>
+                        <p class="text-xs sm:text-sm font-semibold text-slate-800 bg-emerald-50/40 p-3 rounded-2xl border border-emerald-200/70 italic">
+                            „Goście parkują w garażu. Sąsiedzka pomoc albo drobny BLIK.”
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. PODGLĄD PRAWDZIWEJ OSI CZASU (VISUAL PREVIEW) -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 sm:p-7 space-y-5">
+                <div class="text-center max-w-xl mx-auto">
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Przejrzysta oś czasu (Resource Timeline)</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Od razu widzisz, które miejsce w garażu jest wolne, a które zarezerwowane</p>
+                </div>
+
+                <!-- Makieta HTML/CSS osi czasu -->
+                <div class="rounded-2xl border border-slate-200 overflow-hidden bg-slate-50/60">
+                    <div class="grid grid-cols-[110px_1fr] sm:grid-cols-[150px_1fr] border-b border-slate-200 bg-slate-100 text-[11px] font-extrabold text-slate-600">
+                        <div class="p-2.5 border-r border-slate-200">Miejsce</div>
+                        <div class="p-2.5 flex items-center justify-between px-4">
+                            <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span>
+                        </div>
+                    </div>
+                    <!-- Wiersz 1: Wolne okno -->
+                    <div class="grid grid-cols-[110px_1fr] sm:grid-cols-[150px_1fr] border-b border-slate-200 bg-white">
+                        <div class="p-2.5 border-r border-slate-200 flex flex-col justify-center">
+                            <span class="font-extrabold text-xs text-slate-900">-1/38</span>
+                            <span class="text-[10px] text-slate-400">Kasia</span>
+                        </div>
+                        <div class="relative h-14 day-cell-guides">
+                            <div class="absolute top-2.5 bottom-2.5 left-0 w-[75%] rounded-xl badge-accent border-dashed flex items-center px-3 text-[11px] font-extrabold">
+                                Wolne 00:00–18:00
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Wiersz 2: Twoja rezerwacja -->
+                    <div class="grid grid-cols-[110px_1fr] sm:grid-cols-[150px_1fr] border-b border-slate-200 bg-white">
+                        <div class="p-2.5 border-r border-slate-200 flex flex-col justify-center">
+                            <span class="font-extrabold text-xs text-slate-900">-1/12</span>
+                            <span class="text-[10px] text-slate-400">Marek</span>
+                        </div>
+                        <div class="relative h-14 day-cell-guides">
+                            <div class="absolute top-2.5 bottom-2.5 left-[33%] right-0 rounded-lg btn-accent flex items-center px-3 text-[11px] font-extrabold shadow-xs">
+                                Ty: 08:00–00:00
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Wiersz 3: Zarezerwowane u Ciebie -->
+                    <div class="grid grid-cols-[110px_1fr] sm:grid-cols-[150px_1fr] bg-white">
+                        <div class="p-2.5 border-r border-slate-200 flex flex-col justify-center">
+                            <span class="font-extrabold text-xs text-slate-900">-2/05</span>
+                            <span class="text-[10px] text-accent font-bold">Twoje</span>
+                        </div>
+                        <div class="relative h-14 day-cell-guides">
+                            <div class="absolute top-2.5 bottom-2.5 left-[10%] w-[65%] rounded-lg bg-rose-600 text-white border border-rose-700 flex items-center px-3 text-[11px] font-extrabold shadow-xs truncate">
+                                Andrzej 123 456 789
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Opisy kolorów -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-slate-600">
+                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-2.5">
+                        <span class="w-4 h-4 rounded badge-accent border-dashed shrink-0 mt-0.5"></span>
+                        <div><strong class="text-slate-900">Wolne okno:</strong> Kliknij zielony/błękitny pasek, żeby zarezerwować dla gości.</div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-2.5">
+                        <span class="w-4 h-4 rounded btn-accent shrink-0 mt-0.5"></span>
+                        <div><strong class="text-slate-900">Twoja rezerwacja:</strong> Widać dokładnie, kiedy miejsce jest Twoje.</div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-2.5">
+                        <span class="w-4 h-4 rounded bg-rose-600 shrink-0 mt-0.5"></span>
+                        <div><strong class="text-slate-900">Zarezerwowane u Ciebie:</strong> Jako właściciel od razu widzisz imię i telefon sąsiada.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. DWIE STRONY MEDALU (KORZYŚCI W SKRÓCIE) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-3">
+                    <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                        <span>🏠</span> Masz miejsce postojowe?
+                    </h3>
+                    <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span>Wyjeżdżasz do pracy lub na urlop? Zaznacz wolne godziny w 3 sekundy (na telefonie przytrzymaj palec 0,3 s).</span></li>
+                        <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span>Sam decydujesz: <strong>za darmo</strong> (sąsiedzka pomoc) albo <strong>odpłatnie</strong> z szybkim przelewem na <strong>BLIK</strong>.</span></li>
+                        <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span>W każdej chwili możesz podejrzeć, kto stoi na Twoim miejscu, albo napisać na prywatnym czacie.</span></li>
+                    </ul>
+                </div>
+                <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-3">
+                    <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                        <span>🚗</span> Szukasz miejsca dla gości?
+                    </h3>
+                    <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span>Nie pisz dziesięciu postów na grupie bloku – od razu widzisz, kto i kiedy ma wolne miejsce.</span></li>
+                        <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span>Rezerwujesz jednym kliknięciem i od razu masz kontakt do właściciela w razie pytań.</span></li>
+                        <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span>Koniec z szukaniem parkingu na chodniku – goście parkują bezpiecznie w garażu.</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 5. STOPKA ZAUFANIA -->
+            <footer class="text-center pt-4 border-t border-slate-200/80">
+                <p class="text-[11px] sm:text-xs font-medium text-slate-500">
+                    Aplikacja stworzona przez sąsiadów dla sąsiadów • Widoczność ograniczona wyłącznie do mieszkańców danego bloku • Bezpieczne logowanie jednorazowym kodem e-mail.
+                </p>
+            </footer>
+
         </section>
 
         <!-- EKRAN 2: GŁÓWNY PANEL APLIKACJI (PO ZALOGOWANIU) -->
@@ -505,7 +690,7 @@
                     <span class="w-8 h-8 rounded-xl bg-accent-icon text-white font-extrabold flex items-center justify-center text-sm">P</span>
                     <div>
                         <h3 class="text-lg font-extrabold text-slate-900 leading-tight">O aplikacji Parkuj u Sąsiada</h3>
-                        <p class="text-[11px] text-slate-500">Wersja v2.2.0 • Instrukcja i kontakt</p>
+                        <p class="text-[11px] text-slate-500">Wersja v2.3.0 • Instrukcja i kontakt</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeModal('modal-about')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold cursor-pointer">✕</button>
@@ -877,7 +1062,7 @@
         <div class="relative z-10 bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
             <div class="flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2">
-                    <span class="px-2.5 py-1 rounded-full badge-accent font-extrabold text-xs">v2.2.0</span>
+                    <span class="px-2.5 py-1 rounded-full badge-accent font-extrabold text-xs">v2.3.0</span>
                     <h3 class="text-lg font-extrabold text-slate-900">Co nowego w aplikacji?</h3>
                 </div>
                 <button type="button" onclick="closeModal('modal-changelog')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold cursor-pointer">✕</button>
@@ -944,7 +1129,7 @@
 
     <script>
         // ==================== STAŁE I KONFIGURACJA ====================
-        const APP_VERSION = '2.2.0';
+        const APP_VERSION = '2.3.0';
         const PRIMARY_SUPER_ADMIN_EMAIL = 'parkujusasiada@gmail.com';
         const SUPPORT_INBOX_EMAIL = 'admin@parkujusasiada.pl';
 
@@ -979,8 +1164,16 @@
 
         const CHANGELOG_HISTORY = [
             {
+                version: '2.3.0',
+                label: 'Wersja 2.3.0 (Aktualna)',
+                items: [
+                    '<strong>Nowa strona powitalna (Landing Page):</strong> Układ split-screen z sekcją Hero i kartą logowania OTP, mini-komiksem sąsiedzkim (3 kadry), wizualną makietą osi czasu, kartami korzyści oraz stopką zaufania.',
+                    '<strong>Dopracowana czytelność sekcji Hero:</strong> Zmniejszony nagłówek główny oraz skrócone, przejrzyste pigułki korzyści (<em>Tylko dla mieszkańców</em>, <em>Za darmo lub za BLIK</em>, <em>Logowanie bez hasła</em>).'
+                ]
+            },
+            {
                 version: '2.2.0',
-                label: 'Wersja 2.2.0 (Aktualna)',
+                label: 'Wersja 2.2.0',
                 items: [
                     '<strong>Integracja z Google Analytics / Tag Manager (GTM-N9VTX6G2):</strong> Dodano śledzenie kliknięć i potwierdzeń rezerwacji miejsc, kopiowania numeru telefonu do przelewu BLIK oraz statystyk użytkowników, nowych rejestracji, miast i regionów.'
                 ]
@@ -1028,7 +1221,7 @@
             }
         ];
 
-        const SQL_SETUP_SCRIPT = `-- Pełny skrypt SQL dla Parkuj u Sąsiada (v2.2.0)
+        const SQL_SETUP_SCRIPT = `-- Pełny skrypt SQL dla Parkuj u Sąsiada (v2.3.0)
 CREATE TABLE IF NOT EXISTS buildings (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
