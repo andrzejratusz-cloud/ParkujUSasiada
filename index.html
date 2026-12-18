@@ -194,7 +194,7 @@
                     <div class="flex items-center gap-1.5">
                         <span class="font-extrabold text-sm sm:text-base tracking-tight truncate">Parkuj u Sąsiada</span>
                         <button type="button" onclick="event.stopPropagation(); openChangelogModal();" class="text-[10px] sm:text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 px-1.5 sm:px-2 py-0.5 rounded-full transition cursor-pointer shrink-0" title="Zobacz co nowego">
-                            v2.3.3
+                            v2.3.5
                         </button>
                     </div>
                     <p id="header-user-status" class="text-[10px] sm:text-xs text-slate-400 truncate max-w-[130px] sm:max-w-[260px]">Połączono z bazą</p>
@@ -686,7 +686,7 @@
                     <span class="w-8 h-8 rounded-xl bg-accent-icon text-white font-extrabold flex items-center justify-center text-sm">P</span>
                     <div>
                         <h3 class="text-lg font-extrabold text-slate-900 leading-tight">O aplikacji Parkuj u Sąsiada</h3>
-                        <p class="text-[11px] text-slate-500">Wersja v2.3.3 • Instrukcja i kontakt</p>
+                        <p class="text-[11px] text-slate-500">Wersja v2.3.5 • Instrukcja i kontakt</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeModal('modal-about')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold cursor-pointer">✕</button>
@@ -1058,7 +1058,7 @@
         <div class="relative z-10 bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
             <div class="flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2">
-                    <span class="px-2.5 py-1 rounded-full badge-accent font-extrabold text-xs">v2.3.3</span>
+                    <span class="px-2.5 py-1 rounded-full badge-accent font-extrabold text-xs">v2.3.5</span>
                     <h3 class="text-lg font-extrabold text-slate-900">Co nowego w aplikacji?</h3>
                 </div>
                 <button type="button" onclick="closeModal('modal-changelog')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold cursor-pointer">✕</button>
@@ -1125,7 +1125,7 @@
 
     <script>
         // ==================== STAŁE I KONFIGURACJA ====================
-        const APP_VERSION = '2.3.3';
+        const APP_VERSION = '2.3.5';
         const PRIMARY_SUPER_ADMIN_EMAIL = 'parkujusasiada@gmail.com';
         const SUPPORT_INBOX_EMAIL = 'admin@parkujusasiada.pl';
 
@@ -1159,9 +1159,11 @@
         };
 
         const CHANGELOG_HISTORY = [
+            { version: '2.3.5', label: 'Wersja 2.3.5 (Aktualna)', items: ['Przed otwarciem grupy na Facebooku zobaczysz potwierdzenie skopiowania tekstu i instrukcję wklejenia posta.'] },
+            { version: '2.3.4', label: 'Wersja 2.3.4', items: ['Na osi czasu możesz skopiować post o wybranym wolnym terminie i otworzyć grupę bloku na Facebooku.'] },
             {
                 version: '2.3.3',
-                label: 'Wersja 2.3.3 (Aktualna)',
+                label: 'Wersja 2.3.3',
                 items: [
                     'Jeśli blok powstanie, ale dołączenie się nie uda, możesz ponowić samo dołączenie.',
                     'Wykrywanie duplikatów adresów uwzględnia zamianę litery ł na l.',
@@ -2969,10 +2971,19 @@ NOTIFY pgrst, 'reload schema';`;
 
                             <div class="space-y-1 pt-1">
                                 <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Najbliższe wolne terminy:</div>
-                                ${upcomingFree.length === 0 ? '<p class="text-xs text-slate-400 italic">Brak wolnych okien w najbliższym czasie.</p>' : upcomingFree.slice(0, 3).map(iv => `
+                                ${upcomingFree.length === 0 ? '<p class="text-xs text-slate-400 italic">Brak wolnych okien w najbliższym czasie.</p>' : (isMySpot ? upcomingFree : upcomingFree.slice(0, 3)).map(iv => isMySpot ? `
+                                <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2">
+                                    <div class="text-xs font-bold text-emerald-950">
+                                        <div>${formatDateTimeEU(iv.start)} – ${formatDateTimeEU(iv.end)}</div>
+                                        <div class="text-emerald-700 mt-1">${escapeHtml(iv.rateLabel)}</div>
+                                    </div>
+                                    <button type="button" class="inline-flex items-center gap-2 rounded-xl bg-[#1877F2] hover:bg-[#166fe5] px-3 py-2.5 text-xs font-bold text-white cursor-pointer"
+                                        onclick="shareFreeSlot('${spot.id}', '${iv.availId}', ${iv.start}, ${iv.end})">Udostępnij na FB</button>
+                                </div>
+                            ` : `
                                     <button type="button" onclick="openBookingModal('${spot.id}', '${iv.availId}', '${new Date(iv.start).toISOString()}', '${new Date(iv.end).toISOString()}', 'card_slot')"
                                         class="w-full text-left px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-950 text-xs font-bold flex items-center justify-between transition cursor-pointer">
-                                        <span>📅 ${formatDateTimeEU(new Date(iv.start).toISOString())} – ${formatHourMin(new Date(iv.end))} (${escapeHtml(iv.rateLabel)})</span>
+                                        <span>📅 ${formatDateTimeEU(new Date(iv.start).toISOString())} – ${formatDateTimeEU(iv.end)} (${escapeHtml(iv.rateLabel)})</span>
                                         <span class="text-emerald-700 font-extrabold shrink-0 ml-1">Rezerwuj →</span>
                                     </button>
                                 `).join('')}
@@ -3735,6 +3746,104 @@ NOTIFY pgrst, 'reload schema';`;
             }
         }
 
+        async function copyGroupPost() {
+            const field = document.getElementById('fb-copy');
+            const status = document.getElementById('fb-result');
+            field.focus();
+            field.select();
+            let copied = false;
+            try { copied = document.execCommand('copy'); } catch {}
+            if (!copied && navigator.clipboard) {
+                try {
+                    await navigator.clipboard.writeText(field.value);
+                    copied = true;
+                } catch {}
+            }
+            status.textContent = copied ? 'Skopiowano tekst posta.' : 'Nie udało się skopiować tekstu. Skopiuj go ręcznie, a następnie wybierz „Otwórz grupę”.';
+            return copied;
+        }
+
+        function publicAppUrl(value) {
+            try {
+                const url = new URL(value);
+                if (url.protocol !== 'https:' || url.username || url.password ||
+                    /^(localhost|127\.|0\.0\.0\.0|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.|\[::1\])/.test(url.hostname)) return null;
+                url.search = '';
+                url.hash = '';
+                return url;
+            } catch { return null; }
+        }
+
+        function shareFreeSlot(spotId, availabilityId, start, end) {
+            const spot = state.spots.find(s => s.id === spotId && s.owner_id === currentUser?.id);
+            if (!spot) return;
+            const building = state.buildings.find(b => b.id === spot.building_id);
+            if (!building?.invite_code) return showToast('Brakuje kodu zaproszenia do bloku.', 'error');
+            let group;
+            try {
+                group = new URL(normalizeUrlInput(building.fb_group_url || ''));
+                if (!['http:', 'https:'].includes(group.protocol) || !/(^|\.)facebook\.com$/i.test(group.hostname) ||
+                    !/^\/(groups|share\/g)\/[^/]+/.test(group.pathname)) throw Error();
+                group.protocol = 'https:';
+            } catch {
+                showToast('Uzupełnij poprawny link do grupy Facebook dla tego bloku.', 'error');
+                openEditBuildingFbModal();
+                return;
+            }
+            const dialog = document.getElementById('fb-draft');
+            const form = document.getElementById('fb-address');
+            const input = document.getElementById('fb-base');
+            const preview = document.getElementById('fb-preview');
+            const target = document.getElementById('fb-target');
+            const deployed = publicAppUrl(location.href);
+            input.value = deployed?.href || localStorage.getItem('parking_public_url') || '';
+            input.setCustomValidity('');
+            function editAddress() {
+                form.hidden = false;
+                preview.hidden = true;
+                input.focus();
+            }
+            async function prepare(url) {
+                const windowData = state.availabilities.find(a => a.id === availabilityId && a.spot_id === spotId);
+                const from = Math.max(start, Date.now());
+                const bookings = state.bookings.filter(b => b.spot_id === spotId);
+                if (!windowData || from >= end || !getFreeAvailabilityIntervals(windowData, bookings)
+                    .some(iv => iv.start <= from && iv.end >= end)) {
+                    dialog.close();
+                    renderTimeline();
+                    return showToast('Termin się zmienił. Wybierz wolny przedział ponownie.', 'error');
+                }
+                url.searchParams.set('blok', building.invite_code);
+                document.getElementById('fb-copy').value =
+                    'Udostępniłem miejsce postojowe nr ' + spot.spot_number + ' w naszym bloku w okresie od ' +
+                    formatDateTimeEU(from) + ' do ' + formatDateTimeEU(end) +
+                    '.\n\nPrzejdź do aplikacji, żeby zarezerwować: ' + url.href;
+                target.href = group.href;
+                form.hidden = true;
+                preview.hidden = false;
+                if (!await copyGroupPost() || !dialog.open) return;
+                window.alert('Tekst posta jest już w schowku.\n\nPo kliknięciu OK otworzę grupę na Facebooku. Wybierz „Napisz coś…”, utwórz post i wklej tekst (Ctrl+V lub „Wklej”).');
+                window.open(group.href, '_blank', 'noopener,noreferrer');
+            }
+            document.getElementById('fb-edit').hidden = !!deployed;
+            document.getElementById('fb-edit').onclick = editAddress;
+            form.onsubmit = event => {
+                event.preventDefault();
+                const url = publicAppUrl(input.value);
+                if (!url) {
+                    input.setCustomValidity('Podaj publiczny adres HTTPS aplikacji.');
+                    input.reportValidity();
+                    return;
+                }
+                localStorage.setItem('parking_public_url', url.href);
+                prepare(url);
+            };
+            dialog.showModal();
+            const url = publicAppUrl(input.value);
+            if (url) prepare(url);
+            else editAddress();
+        }
+
         function shareSpotOnFacebook(spotId) {
             const spot = state.spots.find(s => s.id === spotId);
             const building = state.buildings.find(b => b.id === spot?.building_id);
@@ -4118,5 +4227,27 @@ NOTIFY pgrst, 'reload schema';`;
                 .replace(/'/g, '&#39;');
         }
     </script>
+<dialog id="fb-draft" aria-labelledby="fb-title" class="m-auto w-[94vw] max-w-md rounded-3xl shadow-2xl p-5 backdrop:bg-slate-950/50">
+    <div class="flex items-center justify-between mb-3">
+        <h2 id="fb-title" class="font-extrabold text-lg text-slate-900">Post do grupy na Facebooku</h2>
+        <button type="button" aria-label="Zamknij" onclick="this.closest('dialog').close()" class="rounded-full bg-slate-100 w-8 h-8">✕</button>
+    </div>
+    <form id="fb-address" class="space-y-3">
+        <label for="fb-base" class="text-sm font-bold">Publiczny adres aplikacji Parkuj u Sąsiada</label>
+        <p class="text-xs text-slate-600">Sąsiedzi nie otworzą pliku z Twojego dysku. Wpisz adres strony z aplikacją. Kod bloku dodamy automatycznie.</p>
+        <input id="fb-base" type="url" required placeholder="https://…" class="border rounded-xl p-3 w-full text-sm" oninput="this.setCustomValidity('')">
+        <button class="btn-accent rounded-xl px-4 py-3 text-sm font-bold">Przygotuj post i otwórz grupę</button>
+    </form>
+    <div id="fb-preview" hidden>
+        <textarea id="fb-copy" aria-label="Treść posta" readonly rows="6" class="text-sm w-full rounded-xl bg-slate-50 border p-3"></textarea>
+        <p role="status" id="fb-result" class="text-sm my-3 font-semibold"></p>
+        <p class="text-xs text-slate-600 mb-4">W grupie wybierz „Napisz coś…”, wklej tekst i sprawdź go przed publikacją. Link zawiera kod zaproszenia do bloku.</p>
+        <div class="flex gap-2 flex-wrap text-sm font-bold">
+            <button type="button" onclick="copyGroupPost()" class="rounded-xl px-3 py-2 bg-slate-100">Kopiuj tekst</button>
+            <a id="fb-target" target="_blank" rel="noopener noreferrer" class="rounded-xl px-3 py-2 bg-[#1877F2] text-white">Otwórz grupę ↗</a>
+            <button id="fb-edit" type="button" class="text-xs underline">Zmień adres aplikacji</button>
+        </div>
+    </div>
+</dialog>
 </body>
 </html>
