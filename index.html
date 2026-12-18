@@ -204,7 +204,7 @@
                     <div class="flex items-center gap-1.5">
                         <span class="font-extrabold text-sm sm:text-base tracking-tight truncate">Parkuj u Sąsiada</span>
                         <button type="button" onclick="event.stopPropagation(); openChangelogModal();" class="text-[10px] sm:text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 px-1.5 sm:px-2 py-0.5 rounded-full transition cursor-pointer shrink-0" title="Zobacz co nowego">
-                            v2.3.6
+                            v2.3.7
                         </button>
                     </div>
                     <p id="header-user-status" class="text-[10px] sm:text-xs text-slate-400 truncate max-w-[130px] sm:max-w-[260px]">Połączono z bazą</p>
@@ -696,7 +696,7 @@
                     <span class="w-8 h-8 rounded-xl bg-accent-icon text-white font-extrabold flex items-center justify-center text-sm">P</span>
                     <div>
                         <h3 class="text-lg font-extrabold text-slate-900 leading-tight">O aplikacji Parkuj u Sąsiada</h3>
-                        <p class="text-[11px] text-slate-500">Wersja v2.3.6 • Instrukcja i kontakt</p>
+                        <p class="text-[11px] text-slate-500">Wersja v2.3.7 • Instrukcja i kontakt</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeModal('modal-about')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold cursor-pointer">✕</button>
@@ -1068,7 +1068,7 @@
         <div class="relative z-10 bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
             <div class="flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2">
-                    <span class="px-2.5 py-1 rounded-full badge-accent font-extrabold text-xs">v2.3.6</span>
+                    <span class="px-2.5 py-1 rounded-full badge-accent font-extrabold text-xs">v2.3.7</span>
                     <h3 class="text-lg font-extrabold text-slate-900">Co nowego w aplikacji?</h3>
                 </div>
                 <button type="button" onclick="closeModal('modal-changelog')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold cursor-pointer">✕</button>
@@ -1135,7 +1135,7 @@
 
     <script>
         // ==================== STAŁE I KONFIGURACJA ====================
-        const APP_VERSION = '2.3.6';
+        const APP_VERSION = '2.3.7';
         const PRIMARY_SUPER_ADMIN_EMAIL = 'parkujusasiada@gmail.com';
         const SUPPORT_INBOX_EMAIL = 'admin@parkujusasiada.pl';
 
@@ -1169,7 +1169,8 @@
         };
 
         const CHANGELOG_HISTORY = [
-            { version: '2.3.6', label: 'Wersja 2.3.6 (Aktualna)', items: ['Dodano grafikę i opis podglądu linków na Facebooku.'] },
+            { version: '2.3.7', label: 'Wersja 2.3.7 (Aktualna)', items: ['Przy udostępnianiu terminu na Facebooku tekst z podglądu trafia do schowka bez dodatkowego okna potwierdzenia.'] },
+            { version: '2.3.6', label: 'Wersja 2.3.6', items: ['Dodano grafikę i opis podglądu linków na Facebooku.'] },
             { version: '2.3.5', label: 'Wersja 2.3.5', items: ['Przed otwarciem grupy na Facebooku zobaczysz potwierdzenie skopiowania tekstu i instrukcję wklejenia posta.'] },
             { version: '2.3.4', label: 'Wersja 2.3.4', items: ['Na osi czasu możesz skopiować post o wybranym wolnym terminie i otworzyć grupę bloku na Facebooku.'] },
             {
@@ -3833,7 +3834,6 @@ NOTIFY pgrst, 'reload schema';`;
                 form.hidden = true;
                 preview.hidden = false;
                 if (!await copyGroupPost() || !dialog.open) return;
-                window.alert('Tekst posta jest już w schowku.\n\nPo kliknięciu OK otworzę grupę na Facebooku. Wybierz „Napisz coś…”, utwórz post i wklej tekst (Ctrl+V lub „Wklej”).');
                 window.open(group.href, '_blank', 'noopener,noreferrer');
             }
             document.getElementById('fb-edit').hidden = !!deployed;
@@ -4262,3 +4262,4 @@ NOTIFY pgrst, 'reload schema';`;
 </dialog>
 </body>
 </html>
+
