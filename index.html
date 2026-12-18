@@ -9,13 +9,13 @@
     <meta name="theme-color" content="#0f172a">
     <title>Parkuj u Sąsiada - Współdzielenie Miejsc Postojowych</title>
 
-   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W4BNZB8J"></script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W4BNZB8J"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 </script>
-    
+
     <!-- Ikona aplikacji (Samochód ze znakiem P - natychmiastowy SVG + generator PNG 512x512 dla iOS) -->
     <link id="favicon-link" rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%234f46e5'/><rect x='58' y='14' width='28' height='28' rx='7' fill='%2310b981'/><text x='72' y='34' font-family='Arial,sans-serif' font-weight='bold' font-size='20' fill='white' text-anchor='middle'>P</text><path d='M22 58 L30 42 C32 39 35 37 39 37 L53 37 C57 37 60 39 62 42 L70 58 L75 60 C78 61 80 64 80 67 L80 75 C80 77 78 79 76 79 L72 79 C70 79 68 77 68 75 L68 73 L24 73 L24 75 C24 77 22 79 20 79 L16 79 C14 79 12 77 12 75 L12 67 C12 64 14 61 17 60 Z' fill='white'/><circle cx='25' cy='64' r='4.5' fill='%234f46e5'/><circle cx='67' cy='64' r='4.5' fill='%234f46e5'/><path d='M33 44 L59 44 L63 54 L29 54 Z' fill='%23c7d2fe'/></svg>">
     <link id="apple-touch-icon-link" rel="apple-touch-icon" href="">
@@ -194,7 +194,7 @@
                     <div class="flex items-center gap-1.5">
                         <span class="font-extrabold text-sm sm:text-base tracking-tight truncate">Parkuj u Sąsiada</span>
                         <button type="button" onclick="event.stopPropagation(); openChangelogModal();" class="text-[10px] sm:text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 px-1.5 sm:px-2 py-0.5 rounded-full transition cursor-pointer shrink-0" title="Zobacz co nowego">
-                            v2.3.0
+                            v2.3.1
                         </button>
                     </div>
                     <p id="header-user-status" class="text-[10px] sm:text-xs text-slate-400 truncate max-w-[130px] sm:max-w-[260px]">Połączono z bazą</p>
@@ -247,17 +247,17 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
                 <!-- Lewa kolumna: Przekaz wartości -->
                 <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
-                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full badge-accent text-xs font-extrabold shadow-2xs">
+                    <div class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full badge-accent text-xs font-extrabold shadow-2xs">
                         <span>🚗 Sąsiedzka aplikacja parkingowa</span>
                     </div>
-                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight leading-[1.2]">
-                        Twoje miejsce stoi puste? <span class="text-accent">Udostępnij je sąsiadowi.</span><br class="hidden sm:inline">
-                        Przyjeżdżają goście? Zaparkuj u sąsiada!
-                    </h1>
+                    <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight leading-[1.25] space-y-2">
+                        <span class="block">Twoje miejsce stoi puste? <span class="text-accent">Udostępnij je sąsiadowi.</span></span>
+                        <span class="block">Przyjeżdżają goście? Zaparkuj u sąsiada!</span>
+                    </h2>
                     <p class="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
                         Prywatna tablica miejsc postojowych wyłącznie dla mieszkańców Twojego bloku. Zero obcych, zero chaosu na grupie na Facebooku, czysta sąsiedzka pomoc.
                     </p>
-                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-1">
+                    <div class="hidden sm:flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-1">
                         <span class="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white border border-slate-200 shadow-2xs text-xs font-bold text-slate-700">
                             <span>🔒</span> Tylko dla mieszkańców
                         </span>
@@ -330,8 +330,7 @@
                     <!-- Kadr 1 -->
                     <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-col gap-3">
                         <div class="flex items-center justify-between">
-                            <span class="px-2.5 py-1 rounded-full badge-accent text-[11px] font-extrabold">Kadr 1</span>
-                            <span class="text-xs font-bold text-slate-500">Kasia (m. 12)</span>
+                            <span class="px-2.5 py-1 rounded-full badge-accent text-[11px] font-extrabold">Kasia, właścicielka miejsca postojowego</span>
                         </div>
                         <div class="h-16 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-3xl gap-2">
                             <span>🚗</span><span class="text-lg">➡️</span><span>🏖️</span>
@@ -343,8 +342,7 @@
                     <!-- Kadr 2 -->
                     <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-col gap-3">
                         <div class="flex items-center justify-between">
-                            <span class="px-2.5 py-1 rounded-full badge-accent text-[11px] font-extrabold">Kadr 2</span>
-                            <span class="text-xs font-bold text-slate-500">Tomek (m. 4)</span>
+                            <span class="px-2.5 py-1 rounded-full badge-accent text-[11px] font-extrabold">Tomek, oczekuje gości w weekend</span>
                         </div>
                         <div class="h-16 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-3xl gap-2">
                             <span>👨‍👩‍👧</span><span class="text-lg">📱</span><span>✅</span>
@@ -356,8 +354,7 @@
                     <!-- Kadr 3 -->
                     <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-col gap-3">
                         <div class="flex items-center justify-between">
-                            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-extrabold">Kadr 3</span>
-                            <span class="text-xs font-bold text-slate-500">Win-Win (Razem)</span>
+                            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-extrabold">Win-Win</span>
                         </div>
                         <div class="h-16 rounded-2xl bg-emerald-50/50 border border-emerald-100 flex items-center justify-center text-3xl gap-2">
                             <span>🤝</span><span class="text-lg">🅿️</span><span>📲</span>
@@ -372,7 +369,7 @@
             <!-- 3. PODGLĄD PRAWDZIWEJ OSI CZASU (VISUAL PREVIEW) -->
             <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 sm:p-7 space-y-5">
                 <div class="text-center max-w-xl mx-auto">
-                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Przejrzysta oś czasu (Resource Timeline)</h2>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Przejrzysta oś czasu</h2>
                     <p class="text-xs sm:text-sm text-slate-500 mt-1">Od razu widzisz, które miejsce w garażu jest wolne, a które zarezerwowane</p>
                 </div>
 
@@ -689,7 +686,7 @@
                     <span class="w-8 h-8 rounded-xl bg-accent-icon text-white font-extrabold flex items-center justify-center text-sm">P</span>
                     <div>
                         <h3 class="text-lg font-extrabold text-slate-900 leading-tight">O aplikacji Parkuj u Sąsiada</h3>
-                        <p class="text-[11px] text-slate-500">Wersja v2.3.0 • Instrukcja i kontakt</p>
+                        <p class="text-[11px] text-slate-500">Wersja v2.3.1 • Instrukcja i kontakt</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeModal('modal-about')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold cursor-pointer">✕</button>
@@ -1061,7 +1058,7 @@
         <div class="relative z-10 bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
             <div class="flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2">
-                    <span class="px-2.5 py-1 rounded-full badge-accent font-extrabold text-xs">v2.3.0</span>
+                    <span class="px-2.5 py-1 rounded-full badge-accent font-extrabold text-xs">v2.3.1</span>
                     <h3 class="text-lg font-extrabold text-slate-900">Co nowego w aplikacji?</h3>
                 </div>
                 <button type="button" onclick="closeModal('modal-changelog')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold cursor-pointer">✕</button>
@@ -1128,7 +1125,7 @@
 
     <script>
         // ==================== STAŁE I KONFIGURACJA ====================
-        const APP_VERSION = '2.3.0';
+        const APP_VERSION = '2.3.1';
         const PRIMARY_SUPER_ADMIN_EMAIL = 'parkujusasiada@gmail.com';
         const SUPPORT_INBOX_EMAIL = 'admin@parkujusasiada.pl';
 
@@ -1163,8 +1160,16 @@
 
         const CHANGELOG_HISTORY = [
             {
+                version: '2.3.1',
+                label: 'Wersja 2.3.1 (Aktualna)',
+                items: [
+                    '<strong>Usprawnienia strony powitalnej (Landing Page):</strong> Zmieniono nagłówek sekcji osi czasu na <em>Przejrzysta oś czasu</em>, zmniejszono główny nagłówek w sekcji Hero z <code>h1</code> na <code>h2</code> oraz dodano odstęp między dwoma zdaniami nagłówka.',
+                    '<strong>Czystszy widok na telefonach:</strong> Na urządzeniach mobilnych ukryto górną etykietę <em>Sąsiedzka aplikacja parkingowa</em> oraz pigułki korzyści (<em>Tylko dla mieszkańców</em>, <em>Za darmo lub za BLIK</em>, <em>Logowanie bez hasła</em>).'
+                ]
+            },
+            {
                 version: '2.3.0',
-                label: 'Wersja 2.3.0 (Aktualna)',
+                label: 'Wersja 2.3.0',
                 items: [
                     '<strong>Nowa strona powitalna (Landing Page):</strong> Układ split-screen z sekcją Hero i kartą logowania OTP, mini-komiksem sąsiedzkim (3 kadry), wizualną makietą osi czasu, kartami korzyści oraz stopką zaufania.',
                     '<strong>Dopracowana czytelność sekcji Hero:</strong> Zmniejszony nagłówek główny oraz skrócone, przejrzyste pigułki korzyści (<em>Tylko dla mieszkańców</em>, <em>Za darmo lub za BLIK</em>, <em>Logowanie bez hasła</em>).'
@@ -1774,7 +1779,6 @@ NOTIFY pgrst, 'reload schema';`;
                 authUser = { id: authData.user.id, email: authData.user.email };
                 currentUser = { ...authUser };
 
-                // Sprawdzenie, czy to nowy użytkownik (pierwsze logowanie w ciągu 2 minut od utworzenia konta)
                 const createdMs = authData.user.created_at ? new Date(authData.user.created_at).getTime() : 0;
                 const isNewUser = createdMs > 0 && (Date.now() - createdMs) < 120000;
 
