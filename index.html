@@ -194,7 +194,7 @@
                     <div class="flex items-center gap-1.5">
                         <span class="font-extrabold text-sm sm:text-base tracking-tight truncate">Parkuj u Sąsiada</span>
                         <button type="button" onclick="event.stopPropagation(); openChangelogModal();" class="text-[10px] sm:text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 px-1.5 sm:px-2 py-0.5 rounded-full transition cursor-pointer shrink-0" title="Zobacz co nowego">
-                            v2.3.1
+                            v2.3.2
                         </button>
                     </div>
                     <p id="header-user-status" class="text-[10px] sm:text-xs text-slate-400 truncate max-w-[130px] sm:max-w-[260px]">Połączono z bazą</p>
@@ -686,7 +686,7 @@
                     <span class="w-8 h-8 rounded-xl bg-accent-icon text-white font-extrabold flex items-center justify-center text-sm">P</span>
                     <div>
                         <h3 class="text-lg font-extrabold text-slate-900 leading-tight">O aplikacji Parkuj u Sąsiada</h3>
-                        <p class="text-[11px] text-slate-500">Wersja v2.3.1 • Instrukcja i kontakt</p>
+                        <p class="text-[11px] text-slate-500">Wersja v2.3.2 • Instrukcja i kontakt</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeModal('modal-about')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold cursor-pointer">✕</button>
@@ -1058,7 +1058,7 @@
         <div class="relative z-10 bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
             <div class="flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2">
-                    <span class="px-2.5 py-1 rounded-full badge-accent font-extrabold text-xs">v2.3.1</span>
+                    <span class="px-2.5 py-1 rounded-full badge-accent font-extrabold text-xs">v2.3.2</span>
                     <h3 class="text-lg font-extrabold text-slate-900">Co nowego w aplikacji?</h3>
                 </div>
                 <button type="button" onclick="closeModal('modal-changelog')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold cursor-pointer">✕</button>
@@ -1125,7 +1125,7 @@
 
     <script>
         // ==================== STAŁE I KONFIGURACJA ====================
-        const APP_VERSION = '2.3.1';
+        const APP_VERSION = '2.3.2';
         const PRIMARY_SUPER_ADMIN_EMAIL = 'parkujusasiada@gmail.com';
         const SUPPORT_INBOX_EMAIL = 'admin@parkujusasiada.pl';
 
@@ -1160,8 +1160,16 @@
 
         const CHANGELOG_HISTORY = [
             {
+                version: '2.3.2',
+                label: 'Wersja 2.3.2 (Aktualna)',
+                items: [
+                    '<strong>Wstrzymanie ręcznej wysyłki maili po rezerwacji:</strong> Do czasu wdrożenia automatycznego systemu powiadomień po potwierdzeniu rezerwacji nie uruchamia się już automatycznie okno programu pocztowego (<code>mailto:</code>).',
+                    '<strong>Przypomnienie o przelewie BLIK:</strong> Jeśli dla rezerwowanego terminu właściciel zdefiniował numer BLIK, po rezerwacji wyświetli się wyraźny komunikat przypominający o wykonaniu przelewu BLIK sąsiadowi.'
+                ]
+            },
+            {
                 version: '2.3.1',
-                label: 'Wersja 2.3.1 (Aktualna)',
+                label: 'Wersja 2.3.1',
                 items: [
                     '<strong>Usprawnienia strony powitalnej (Landing Page):</strong> Zmieniono nagłówek sekcji osi czasu na <em>Przejrzysta oś czasu</em>, zmniejszono główny nagłówek w sekcji Hero z <code>h1</code> na <code>h2</code> oraz dodano odstęp między dwoma zdaniami nagłówka.',
                     '<strong>Czystszy widok na telefonach:</strong> Na urządzeniach mobilnych ukryto górną etykietę <em>Sąsiedzka aplikacja parkingowa</em> oraz pigułki korzyści (<em>Tylko dla mieszkańców</em>, <em>Za darmo lub za BLIK</em>, <em>Logowanie bez hasła</em>).'
@@ -3162,11 +3170,15 @@ NOTIFY pgrst, 'reload schema';`;
 
                 closeModal('modal-book-spot');
                 await refreshAllData();
-                showToast('Miejsce zarezerwowane! Przygotowuję powiadomienie e-mail do właściciela...', 'success');
 
-                const subject = `Nowa rezerwacja miejsca ${spot.spot_number} – Parkuj u Sąsiada`;
-                const body = `Cześć,\n\nTwoje miejsce postojowe numer ${spot.spot_number} zostało zarezerwowane w terminie ${formatDateTimeEU(newBooking.start_time)} – ${formatDateTimeEU(newBooking.end_time)}.\n\nDane osoby rezerwującej:\n- Imię / mieszkanie: ${renterName}\n- Telefon: ${renterPhone}\n- E-mail: ${currentUser.email}${carPlate ? `\n- Nr rejestracyjny: ${carPlate}` : ''}${total > 0 ? `\n- Wyliczona kwota: ${total} zł` : ''}\n\nPozdrawiam,\nParkuj u Sąsiada`;
-                window.location.href = `mailto:${encodeURIComponent(spot.owner_email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                const blikPhone = getEffectiveBlikPhone(matchingAvail, spot);
+                if (blikPhone && total > 0) {
+                    showToast(`Miejsce zarezerwowane! Wykonaj przelew BLIK na kwotę ${total} zł na numer ${blikPhone} za udostępnienie miejsca sąsiadowi.`, 'success');
+                } else if (blikPhone) {
+                    showToast(`Miejsce zarezerwowane! Pamiętaj o wykonaniu przelewu BLIK na numer ${blikPhone} za udostępnienie miejsca sąsiadowi.`, 'success');
+                } else {
+                    showToast('Miejsce zostało pomyślnie zarezerwowane!', 'success');
+                }
             } catch (err) {
                 showToast('Błąd rezerwacji: ' + (err.message || ''), 'error');
             }
