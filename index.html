@@ -194,7 +194,7 @@
                     <div class="flex items-center gap-1.5">
                         <span class="font-extrabold text-sm sm:text-base tracking-tight truncate">Parkuj u Sąsiada</span>
                         <button type="button" onclick="event.stopPropagation(); openChangelogModal();" class="text-[10px] sm:text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 px-1.5 sm:px-2 py-0.5 rounded-full transition cursor-pointer shrink-0" title="Zobacz co nowego">
-                            v2.3.2
+                            v2.3.3
                         </button>
                     </div>
                     <p id="header-user-status" class="text-[10px] sm:text-xs text-slate-400 truncate max-w-[130px] sm:max-w-[260px]">Połączono z bazą</p>
@@ -686,7 +686,7 @@
                     <span class="w-8 h-8 rounded-xl bg-accent-icon text-white font-extrabold flex items-center justify-center text-sm">P</span>
                     <div>
                         <h3 class="text-lg font-extrabold text-slate-900 leading-tight">O aplikacji Parkuj u Sąsiada</h3>
-                        <p class="text-[11px] text-slate-500">Wersja v2.3.2 • Instrukcja i kontakt</p>
+                        <p class="text-[11px] text-slate-500">Wersja v2.3.3 • Instrukcja i kontakt</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeModal('modal-about')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold cursor-pointer">✕</button>
@@ -1058,7 +1058,7 @@
         <div class="relative z-10 bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
             <div class="flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2">
-                    <span class="px-2.5 py-1 rounded-full badge-accent font-extrabold text-xs">v2.3.2</span>
+                    <span class="px-2.5 py-1 rounded-full badge-accent font-extrabold text-xs">v2.3.3</span>
                     <h3 class="text-lg font-extrabold text-slate-900">Co nowego w aplikacji?</h3>
                 </div>
                 <button type="button" onclick="closeModal('modal-changelog')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold cursor-pointer">✕</button>
@@ -1125,7 +1125,7 @@
 
     <script>
         // ==================== STAŁE I KONFIGURACJA ====================
-        const APP_VERSION = '2.3.2';
+        const APP_VERSION = '2.3.3';
         const PRIMARY_SUPER_ADMIN_EMAIL = 'parkujusasiada@gmail.com';
         const SUPPORT_INBOX_EMAIL = 'admin@parkujusasiada.pl';
 
@@ -1160,8 +1160,18 @@
 
         const CHANGELOG_HISTORY = [
             {
+                version: '2.3.3',
+                label: 'Wersja 2.3.3 (Aktualna)',
+                items: [
+                    'Jeśli blok powstanie, ale dołączenie się nie uda, możesz ponowić samo dołączenie.',
+                    'Wykrywanie duplikatów adresów uwzględnia zamianę litery ł na l.',
+                    'Rezerwacje w innych oknach dostępności nie blokują już edycji terminu.',
+                    'Darmowe rezerwacje nie wyświetlają prośby o przelew BLIK.'
+                ]
+            },
+            {
                 version: '2.3.2',
-                label: 'Wersja 2.3.2 (Aktualna)',
+                label: 'Wersja 2.3.2',
                 items: [
                     '<strong>Wstrzymanie ręcznej wysyłki maili po rezerwacji:</strong> Do czasu wdrożenia automatycznego systemu powiadomień po potwierdzeniu rezerwacji nie uruchamia się już automatycznie okno programu pocztowego (<code>mailto:</code>).',
                     '<strong>Przypomnienie o przelewie BLIK:</strong> Jeśli dla rezerwowanego terminu właściciel zdefiniował numer BLIK, po rezerwacji wyświetli się wyraźny komunikat przypominający o wykonaniu przelewu BLIK sąsiadowi.'
@@ -1812,6 +1822,9 @@ NOTIFY pgrst, 'reload schema';`;
             }
             authUser = null;
             currentUser = null;
+            const joinNotice = document.getElementById('duplicate-building-box');
+            joinNotice.replaceChildren();
+            joinNotice.classList.add('hidden');
             activeBuildingId = null;
             if (chatPollTimer) clearInterval(chatPollTimer);
 
@@ -1852,7 +1865,9 @@ NOTIFY pgrst, 'reload schema';`;
             chatBtn.classList.remove('hidden');
 
             if (pendingInviteCode) {
-                await joinBuildingWithInviteCodeSilent(pendingInviteCode);
+                const joined = await joinBuildingByCode(pendingInviteCode);
+                if (!joined) pendingReserveSpotId = null;
+                if (joined === false) showToast('Nie znaleziono bloku z zaproszenia.', 'error');
             }
 
             await refreshAllData();
@@ -2256,13 +2271,35 @@ NOTIFY pgrst, 'reload schema';`;
         function normalizeBuildingName(str) {
             return (str || '')
                 .toLowerCase()
+                .replace(/ł/g, 'l')
                 .replace(/\bul\.?\s*/g, '')
                 .normalize('NFD')
                 .replace(/[\u0300-\u036f]/g, '')
                 .replace(/[^a-z0-9]/g, '');
         }
 
+        async function saveMembership(buildingId) {
+            const { error } = await supabaseClient.from('building_members')
+                .upsert({ building_id: buildingId, user_id: currentUser.id });
+            if (error) throw error;
+            activeBuildingId = buildingId;
+        }
+
         async function handleCreateBuilding(e) {
+            e.preventDefault();
+            const button = document.querySelector('#modal-create-building button[type="submit"]');
+            if (button.disabled) return;
+            button.disabled = true;
+            try {
+                await createBuilding(e);
+            } catch {
+                showToast('Nie udało się sprawdzić adresu. Spróbuj ponownie.', 'error');
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function createBuilding(e) {
             e.preventDefault();
             const rawName = document.getElementById('new-building-name').value.trim();
             const fbGroupUrl = normalizeUrlInput(document.getElementById('new-building-fb-url').value);
@@ -2274,7 +2311,11 @@ NOTIFY pgrst, 'reload schema';`;
 
             let existing = state.buildings.find(b => normalizeBuildingName(b.name) === normNew);
             if (!existing && supabaseClient) {
-                const { data: allB } = await supabaseClient.from('buildings').select('*');
+                const { data: allB, error } = await supabaseClient.from('buildings').select('*');
+                if (error) {
+                    showToast('Nie udało się sprawdzić adresu. Spróbuj ponownie.', 'error');
+                    return;
+                }
                 existing = (allB || []).find(b => normalizeBuildingName(b.name) === normNew);
             }
 
@@ -2325,11 +2366,25 @@ NOTIFY pgrst, 'reload schema';`;
                     created = firstTry;
                 }
 
-                await supabaseClient
-                    .from('building_members')
-                    .upsert({ building_id: created.id, user_id: currentUser.id });
-
-                activeBuildingId = created.id;
+                try {
+                    await saveMembership(created.id);
+                } catch {
+                    dupBox.textContent = 'Blok „' + rawName + '” już powstał, ale nie udało się do niego dołączyć. Kod zaproszenia: ' + inviteCode + '. ';
+                    const retry = document.createElement('button');
+                    retry.type = 'button';
+                    retry.className = 'btn-accent px-3 py-2 rounded-xl font-bold';
+                    retry.textContent = 'Ponów dołączenie';
+                    retry.onclick = async () => {
+                        retry.disabled = true;
+                        try { await joinExistingFromDuplicate(created.id, inviteCode); }
+                        finally { retry.disabled = false; }
+                    };
+                    dupBox.appendChild(retry);
+                    dupBox.classList.remove('hidden');
+                    document.getElementById('new-building-name').value = '';
+                    document.getElementById('new-building-fb-url').value = '';
+                    return;
+                }
                 closeModal('modal-create-building');
                 document.getElementById('new-building-name').value = '';
                 document.getElementById('new-building-fb-url').value = '';
@@ -2341,10 +2396,12 @@ NOTIFY pgrst, 'reload schema';`;
         }
 
         async function joinExistingFromDuplicate(buildingId, inviteCode) {
-            if (supabaseClient) {
-                await supabaseClient.from('building_members').upsert({ building_id: buildingId, user_id: currentUser.id });
+            try {
+                await saveMembership(buildingId);
+            } catch {
+                showToast('Nie udało się dołączyć do bloku. Spróbuj ponownie.', 'error');
+                return;
             }
-            activeBuildingId = buildingId;
             closeModal('modal-create-building');
             document.getElementById('duplicate-building-box').classList.add('hidden');
             await refreshAllData();
@@ -2356,7 +2413,8 @@ NOTIFY pgrst, 'reload schema';`;
             const code = document.getElementById('join-building-code').value.trim().toUpperCase();
             if (!code) return;
 
-            const ok = await joinBuildingWithInviteCodeSilent(code);
+            const ok = await joinBuildingByCode(code);
+            if (ok === null) return;
             if (ok) {
                 closeModal('modal-join-building');
                 document.getElementById('join-building-code').value = '';
@@ -2367,24 +2425,20 @@ NOTIFY pgrst, 'reload schema';`;
             }
         }
 
-        async function joinBuildingWithInviteCodeSilent(code) {
-            if (!supabaseClient || !currentUser) return false;
+        async function joinBuildingByCode(code) {
             try {
-                const { data: building } = await supabaseClient
+                const { data: building, error } = await supabaseClient
                     .from('buildings')
                     .select('*')
                     .eq('invite_code', code.toUpperCase())
                     .maybeSingle();
+                if (error) throw error;
                 if (!building) return false;
-
-                await supabaseClient
-                    .from('building_members')
-                    .upsert({ building_id: building.id, user_id: currentUser.id });
-
-                activeBuildingId = building.id;
+                await saveMembership(building.id);
                 return true;
-            } catch (e) {
-                return false;
+            } catch {
+                showToast('Nie udało się dołączyć do bloku. Spróbuj ponownie z kodem zaproszenia.', 'error');
+                return null;
             }
         }
 
@@ -2894,7 +2948,7 @@ NOTIFY pgrst, 'reload schema';`;
                 });
                 upcomingFree.sort((x, y) => x.start - y.start);
 
-                const activeBlik = upcomingFree.find(u => u.blikPhone)?.blikPhone || spot.blik_phone || '';
+                const activeBlik = upcomingFree.find(u => u.blikPhone)?.blikPhone || '';
                 const badgeRate = upcomingFree.length > 0 ? upcomingFree[0].rateLabel : 'Sprawdź terminy';
 
                 return `
@@ -2978,6 +3032,7 @@ NOTIFY pgrst, 'reload schema';`;
         }
 
         function getEffectiveBlikPhone(avail, spot) {
+            if (getEffectiveDailyRate(avail, spot) <= 0) return '';
             return (avail && avail.blik_phone) || (spot && spot.blik_phone) || '';
         }
 
@@ -3174,8 +3229,6 @@ NOTIFY pgrst, 'reload schema';`;
                 const blikPhone = getEffectiveBlikPhone(matchingAvail, spot);
                 if (blikPhone && total > 0) {
                     showToast(`Miejsce zarezerwowane! Wykonaj przelew BLIK na kwotę ${total} zł na numer ${blikPhone} za udostępnienie miejsca sąsiadowi.`, 'success');
-                } else if (blikPhone) {
-                    showToast(`Miejsce zarezerwowane! Pamiętaj o wykonaniu przelewu BLIK na numer ${blikPhone} za udostępnienie miejsca sąsiadowi.`, 'success');
                 } else {
                     showToast('Miejsce zostało pomyślnie zarezerwowane!', 'success');
                 }
@@ -3192,7 +3245,7 @@ NOTIFY pgrst, 'reload schema';`;
             const isOwner = spot && spot.owner_id === currentUser.id;
             const isRenter = book.renter_id === currentUser.id;
             const canSeeContact = isOwner || isRenter || isAdminOrStaff();
-            const blikPhone = getEffectiveBlikPhone(avail, spot);
+            const blikPhone = Number(book.total_price) === 0 ? '' : getEffectiveBlikPhone(avail, spot);
 
             const content = document.getElementById('booking-details-content');
             content.innerHTML = `
@@ -3244,7 +3297,7 @@ NOTIFY pgrst, 'reload schema';`;
                 const spot = state.spots.find(s => s.id === b.spot_id);
                 const avail = state.availabilities.find(a => a.id === b.availability_id);
                 const isCancelled = b.status === 'cancelled';
-                const blikPhone = getEffectiveBlikPhone(avail, spot);
+                const blikPhone = Number(b.total_price) === 0 ? '' : getEffectiveBlikPhone(avail, spot);
                 return `
                     <div class="bg-white rounded-3xl p-4 sm:p-5 border ${isCancelled ? 'border-rose-200 bg-rose-50/30' : 'border-slate-200'} shadow-sm space-y-3">
                         <div class="flex items-start justify-between gap-2">
@@ -3611,7 +3664,17 @@ NOTIFY pgrst, 'reload schema';`;
             }
 
             if (editId) {
-                const activeBookings = state.bookings.filter(b => b.spot_id === spotId && b.status !== 'cancelled');
+                const original = state.availabilities.find(a => a.id === editId && a.spot_id === spotId);
+                if (!original) {
+                    showToast('Nie znaleziono terminu. Odśwież stronę.', 'error');
+                    return;
+                }
+                const activeBookings = state.bookings.filter(b => {
+                    if (b.spot_id !== spotId || b.status === 'cancelled') return false;
+                    if (b.availability_id) return b.availability_id === editId;
+                    return new Date(b.start_time) < new Date(original.end_time) &&
+                           new Date(b.end_time) > new Date(original.start_time);
+                });
                 const cutsBooking = activeBookings.some(b =>
                     new Date(b.start_time) < startObj || new Date(b.end_time) > endObj
                 );
