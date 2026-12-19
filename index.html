@@ -19,12 +19,7 @@
     <meta property="og:image:height" content="907">
     <meta property="og:image:alt" content="Parkuj u Sąsiada – granatowy samochód na osiedlowym parkingu pod zielonym znacznikiem P.">
 
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W4BNZB8J"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
+
 
     <!-- Ikona aplikacji (Samochód ze znakiem P - natychmiastowy SVG + generator PNG 512x512 dla iOS) -->
     <link id="favicon-link" rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%234f46e5'/><rect x='58' y='14' width='28' height='28' rx='7' fill='%2310b981'/><text x='72' y='34' font-family='Arial,sans-serif' font-weight='bold' font-size='20' fill='white' text-anchor='middle'>P</text><path d='M22 58 L30 42 C32 39 35 37 39 37 L53 37 C57 37 60 39 62 42 L70 58 L75 60 C78 61 80 64 80 67 L80 75 C80 77 78 79 76 79 L72 79 C70 79 68 77 68 75 L68 73 L24 73 L24 75 C24 77 22 79 20 79 L16 79 C14 79 12 77 12 75 L12 67 C12 64 14 61 17 60 Z' fill='white'/><circle cx='25' cy='64' r='4.5' fill='%234f46e5'/><circle cx='67' cy='64' r='4.5' fill='%234f46e5'/><path d='M33 44 L59 44 L63 54 L29 54 Z' fill='%23c7d2fe'/></svg>">
@@ -179,7 +174,30 @@
             );
         }
     </style>
-</head>
+<style>#site-footer{background:#10182c;color:#cbd5e1;font:14px/1.5 Inter,system-ui,sans-serif}
+.foot-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:26px;max-width:1280px;margin:auto;padding:36px 32px 86px}
+.foot-grid h2,.foot-brand{font-weight:750;color:white;margin-bottom:8px;font-size:15px}
+.foot-brand{display:flex;align-items:center;gap:10px;font-size:18px}
+.foot-brand span{background:var(--accent);border-radius:11px;width:34px;text-align:center;line-height:34px}
+.foot-grid button{display:block;text-align:left;padding:7px 0;color:inherit}
+.foot-grid button:hover{color:white;text-decoration:underline}
+#choices,#policy{margin:auto;border:0;border-radius:22px;width:min(94vw,540px);max-height:88dvh;background:white;color:#24324a;padding:0;box-shadow:0 12px 64px #0f172a33;font:15px/1.6 Inter,system-ui,sans-serif}
+#choices{margin:auto auto 3vh}
+#policy{width:min(94vw,780px);overflow:auto;overscroll-behavior:contain}
+#choices::backdrop,#policy::backdrop{background:#0f172a70}
+.privacy-box,#policy-body{padding:clamp(18px,4vw,32px)}
+.privacy-box h2,#policy-body h1{font-size:23px;font-weight:800;line-height:1.25;color:#111a33}
+.privacy-box p,#policy-body p,#policy-body li{margin:12px 0}
+#policy-body h2{font-weight:750;font-size:18px;line-height:1.35;color:#111a33;margin-top:24px}
+#policy-body ul{list-style:disc;padding-left:22px}
+.policy-link,#policy-body a{color:#4338ca;text-decoration:underline;overflow-wrap:anywhere}
+.privacy-actions,.policy-head{display:flex;gap:10px;justify-content:space-between;align-items:center}
+.privacy-actions button,.policy-head button{padding:11px 12px;border-radius:12px;background:#4338ca;color:white;font-size:14px;font-weight:700}
+.privacy-actions button{flex:1;align-self:stretch}
+.privacy-actions button:hover,.policy-head button:hover{background:#312e81}
+.policy-head{position:sticky;top:0;background:#f4f6fd;padding:12px 20px}
+#choice-status{font-size:13px;font-weight:600}
+@media(max-width:680px){.foot-grid{grid-template-columns:1fr;padding:26px 20px 94px;gap:18px}.privacy-actions{flex-direction:column}.foot-grid button{min-height:42px}}</style></head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
 
     <!-- Kontener powiadomień Toast (poniżej wyspy iPhone'a i górnego paska) -->
@@ -204,7 +222,7 @@
                     <div class="flex items-center gap-1.5">
                         <span class="font-extrabold text-sm sm:text-base tracking-tight truncate">Parkuj u Sąsiada</span>
                         <button type="button" onclick="event.stopPropagation(); openChangelogModal();" class="text-[10px] sm:text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 px-1.5 sm:px-2 py-0.5 rounded-full transition cursor-pointer shrink-0" title="Zobacz co nowego">
-                            v2.3.7
+                            v2.3.10
                         </button>
                     </div>
                     <p id="header-user-status" class="text-[10px] sm:text-xs text-slate-400 truncate max-w-[130px] sm:max-w-[260px]">Połączono z bazą</p>
@@ -299,6 +317,7 @@
                         </div>
 
                         <!-- Krok A: Wpisanie adresu e-mail -->
+                        <button type="button" class="policy-link text-xs mb-3" onclick="showPolicy()">Polityka prywatności</button>
                         <form id="form-send-otp" onsubmit="handleSendOtp(event)" class="space-y-4">
                             <div>
                                 <label for="auth-email" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Twój adres e-mail</label>
@@ -471,11 +490,7 @@
             </div>
 
             <!-- 5. STOPKA ZAUFANIA -->
-            <footer class="text-center pt-4 border-t border-slate-200/80">
-                <p class="text-[11px] sm:text-xs font-medium text-slate-500">
-                    Aplikacja stworzona przez sąsiadów dla sąsiadów • Widoczność ograniczona wyłącznie do mieszkańców danego bloku • Bezpieczne logowanie jednorazowym kodem e-mail.
-                </p>
-            </footer>
+            
 
         </section>
 
@@ -642,6 +657,38 @@
 
         </section>
     </main>
+<footer id="site-footer">
+ <div class="foot-grid">
+  <div><strong class="foot-brand"><span>P</span> Parkuj u Sąsiada</strong><p>Wolne miejsca w Twoim bloku.</p></div>
+  <div><h2>Kontakt</h2>
+   <button onclick="openFeedbackFormModal('bug')">Zgłoś błąd w działaniu serwisu</button>
+   <button onclick="openFeedbackFormModal('contact')">Napisz do nas</button>
+  </div>
+  <div><h2>Informacje</h2>
+   <button onclick="showPolicy()">Polityka prywatności</button>
+   <button onclick="showChoices()">Ustawienia prywatności</button>
+   <button type="button" onclick="showPolicy('terms')">Regulamin</button>
+  </div>
+ </div>
+</footer>
+<dialog id="choices" aria-labelledby="choices-title">
+ <div class="privacy-box">
+  <h2 id="choices-title">Szanujemy twoją prywatność</h2>
+  <p>Ta strona internetowa używa plików cookie oraz Google Analytics, aby zapewnić Ci najlepsze doświadczenie na naszej stronie internetowej.</p>
+  <button class="policy-link" onclick="showPolicy()">Polityka prywatności</button>
+  <p id="choice-status" role="status"></p>
+  <div class="privacy-actions">
+   <button id="no-ga" onclick="chooseStats(false)">Odrzuć</button>
+   <button id="yes-ga" onclick="chooseStats(true)">Zgadzam się</button>
+  </div>
+ </div>
+</dialog>
+<dialog id="policy" aria-labelledby="policy-label">
+ <div class="policy-head"><strong id="policy-label">Parkuj u Sąsiada</strong><button onclick="this.closest('dialog').close()" autofocus>Zamknij ✕</button></div>
+ <article id="policy-body" tabindex="0"></article>
+</dialog>
+<script type="application/json" id="terms-backup">"# Regulamin serwisu Parkuj u Sąsiada\n\nProjekt 1.2 do konsultacji · Serwis [parkujusasiada.pl](https://parkujusasiada.pl/) · Data wejścia w życie do ustalenia\n\n## 1. Do czego służy serwis?\n\nParkuj u Sąsiada pomaga mieszkańcom tego samego budynku udostępniać sobie miejsca postojowe. Możesz sprawdzić dostępność miejsca, zarezerwować je na określony czas i skontaktować się z sąsiadem.\n\nSerwis prowadzi osoba prywatna, twórca i operator Parkuj u Sąsiada, dalej „Operator”. Kontakt z Operatorem jest możliwy pod adresem [admin@parkujusasiada.pl](mailto:admin@parkujusasiada.pl).\n\n**Korzystanie z aplikacji jest bezpłatne.** Właściciel miejsca postojowego decyduje, czy udostępnia je bezpłatnie, czy odpłatnie. W przypadku odpłatnego udostępnienia sam ustala stawkę za dany termin. Operator nie pobiera prowizji, nie przyjmuje pieniędzy za postój i nie przechowuje środków użytkowników.\n\nW regulaminie „Udostępniający” oznacza osobę uprawnioną do udostępnienia miejsca, a „Rezerwujący” osobę, która rezerwuje je dla siebie lub swojego gościa. Ta sama osoba może pełnić obie role przy różnych miejscach. „Blok” to grupa użytkowników przypisana w serwisie do budynku.\n\n## 2. Jak rozpocząć korzystanie z serwisu?\n\nDo korzystania z aplikacji potrzebujesz urządzenia z dostępem do internetu, aktualnej przeglądarki z włączonym JavaScriptem i obsługą pamięci lokalnej oraz dostępu do swojej poczty e-mail. Do udostępnienia lub rezerwacji miejsca potrzebujesz także numeru telefonu. Możesz korzystać z telefonu lub komputera. Dodanie skrótu do ekranu głównego jest dobrowolne.\n\nPrzed założeniem konta zapoznaj się z regulaminem. Możesz bezpłatnie zapisać jego kopię. Umowę z Operatorem o prowadzenie konta zawierasz na czas nieoznaczony przy pierwszym skutecznym zalogowaniu po udostępnieniu Ci regulaminu i jego akceptacji.\n\nAby się zalogować, podaj własny adres e-mail i wpisz otrzymany kod jednorazowy. Nie przekazuj kodu innym osobom, także osobom podającym się za obsługę. Na współdzielonym urządzeniu wyloguj się po zakończeniu pracy. Jeżeli podejrzewasz, że ktoś korzysta z Twojego konta, zabezpiecz skrzynkę pocztową i powiadom Operatora.\n\nPodawaj aktualne dane i korzystaj z własnego konta. Nie podszywaj się pod sąsiada. Zgoda na opcjonalne statystyki nie jest warunkiem korzystania z serwisu.\n\n## 3. Tworzenie bloku i zapraszanie sąsiadów\n\n- Dołączaj do budynku, z którego masz prawo korzystać. Zanim utworzysz nowy blok, sprawdź, czy w serwisie istnieje już grupa dla tego adresu. Jeżeli aplikacja wskaże podobną nazwę, upewnij się, że chodzi o ten sam budynek.\n- Do grupy możesz dołączyć kodem lub przez link zaproszenia. Otwarcie linku może spowodować automatyczne dołączenie po zalogowaniu. Nazwa budynku może pojawić się jeszcze przed zalogowaniem.\n- **Kod zaproszenia umożliwia dostęp do grupy.** Logowanie potwierdza dostęp do skrzynki e-mail. Samo posiadanie kodu nie potwierdza miejsca zamieszkania ani uprawnień do garażu. Przekazuj zaproszenia tylko uprawnionym osobom.\n- Jeśli dodajesz lub zmieniasz adres grupy na Facebooku, sprawdź, czy prowadzi do właściwej grupy mieszkańców. Nie podawaj linków do stron podszywających się pod inne serwisy.\n- Utworzenie bloku nie daje prawa do reprezentowania wspólnoty, spółdzielni ani zarządcy. Jeśli trafisz do niewłaściwego bloku lub zauważysz obcą osobę w grupie, zgłoś to Operatorowi.\n\n## 4. Jak udostępnić miejsce?\n\nUdostępniaj tylko miejsce, którym możesz dysponować w taki sposób. Sprawdź warunki najmu, zasady korzystania z garażu i wymagane zgody. Jeżeli nie wolno Ci pobierać opłat lub wpuszczać gości, nie oferuj takiego postoju. Dodanie miejsca do serwisu nie zastępuje zgody zarządcy.\n\n- W zakładce „Moje miejsce” wpisz numer miejsca i 9-cyfrowy telefon kontaktowy. Możesz uzupełnić poziom i opis. Podaj istotne ograniczenia, np. wysokość wjazdu, wąski dojazd lub konieczność wcześniejszego odbioru pilota.\n- Dodaj termin w formularzu albo zaznacz go na osi czasu. Wskaż początek, koniec oraz wariant darmowy lub płatny. Dla płatnego terminu podaj ustaloną przez właściciela stawkę w złotych za dobę i wskazany przez niego numer telefonu do przelewu BLIK. Jeżeli działasz w imieniu właściciela, upewnij się, że masz jego upoważnienie do udostępnienia miejsca na tych warunkach.\n- Nie dodawaj nakładających się terminów. Jeśli oferujesz miejsce również poza serwisem, aktualizuj dostępność tak, aby uniknąć dwóch rezerwacji na ten sam czas.\n- Przed publikacją upewnij się, że zapewnisz dostęp do miejsca w podanych godzinach. Opisuj ograniczenia bez publikowania stałych kodów do bram, danych sąsiadów ani zdjęć dokumentów.\n\nPo potwierdzeniu rezerwacji zachowaj uzgodnioną cenę i termin. Nie usuwaj miejsca ani nie zmieniaj dostępności w sposób, który uniemożliwia realizację rezerwacji. Jeżeli nie możesz jej wykonać, postępuj zgodnie z pkt 7.\n\n## 5. Jak zarezerwować miejsce?\n\nNa osi czasu wybierz blok, miejsce i wolny przedział. Możesz też wybrać termin na karcie miejsca. Link do konkretnego miejsca może otworzyć formularz z pierwszym dostępnym terminem. **Przed potwierdzeniem porównaj daty z ogłoszeniem.** Samo otwarcie linku lub formularza nie rezerwuje miejsca.\n\n- Wybierz godziny mieszczące się w jednym wolnym przedziale. Nie możesz zarezerwować własnego miejsca.\n- Podaj imię lub inne oznaczenie pozwalające Cię rozpoznać oraz prawidłowy 9-cyfrowy numer telefonu. Numer rejestracyjny pojazdu jest opcjonalny.\n- Sprawdź blok, numer miejsca, datę i godzinę rozpoczęcia oraz zakończenia, ograniczenia i całkowitą cenę. Jeśli coś się nie zgadza, wyjaśnij to z Udostępniającym przed potwierdzeniem.\n- Potwierdź rezerwację i sprawdź jej status w zakładce „Moje rezerwacje”. Jeżeli połączenie zostało przerwane, najpierw sprawdź tę zakładkę. W razie wątpliwości skontaktuj się z sąsiadem, zanim ponowisz rezerwację lub zapłacisz.\n\nZ chwilą zapisania rezerwacji ze statusem potwierdzonym Udostępniający i Rezerwujący uzgadniają między sobą korzystanie z miejsca w wybranym terminie za wyświetloną cenę lub bezpłatnie. Przy płatnym terminie potwierdzenie oznacza zobowiązanie do zapłaty. Operator zapewnia narzędzie do rezerwacji i nie jest stroną uzgodnienia o postoju.\n\n## 6. Cena i rozliczenia między użytkownikami\n\n**Cenę udostępnienia miejsca postojowego ustala jego właściciel.** Operator nie ustala stawek. Aplikacja oblicza łączną kwotę na podstawie stawki właściciela i czasu wybranego przez Rezerwującego. Kwota jest widoczna przed potwierdzeniem rezerwacji.\n\n**Każde rozpoczęte 24 godziny są liczone jako jedna doba.** Aplikacja dzieli rzeczywisty czas rezerwacji przez 24 godziny, zaokrągla wynik w górę do pełnej liczby dób i mnoży go przez stawkę. Przejście przez północ samo w sobie nie zwiększa ceny. Przy zmianie czasu letniego i zimowego sprawdź kwotę w podsumowaniu.\n\nZa bezpłatny termin nie wykonujesz przelewu. **Za płatny termin Rezerwujący przekazuje właścicielowi miejsca pełną kwotę wskazaną w potwierdzonej rezerwacji, wykonując w aplikacji bankowej przelew BLIK na numer telefonu wskazany przez właściciela.** Zapłać przed rozpoczęciem postoju, chyba że wspólnie ustalicie inny termin płatności. Sprawdź kwotę i numer odbiorcy w szczegółach rezerwacji. Zmianę numeru potwierdź niezależnym kanałem, zanim wyślesz pieniądze.\n\n**Operator serwisu nie jest stroną rozliczenia między Rezerwującym a właścicielem miejsca i nie pośredniczy w płatności.** Nie odpowiada za nieprawidłowości w rozliczeniach wynikające z działań lub zaniechań użytkowników albo dostawców usług płatniczych, w szczególności za podanie błędnego numeru telefonu przez użytkownika, przelew na niewłaściwy numer, wpłatę niewłaściwej kwoty, brak lub opóźnienie zapłaty albo brak należnego zwrotu. Postanowienie to nie wyłącza odpowiedzialności Operatora za własne działania lub zaniechania ani odpowiedzialności, której zgodnie z prawem nie można wyłączyć.\n\nKomunikat o przelewie jest przypomnieniem. Aplikacja nie wykonuje przelewu ani nie potwierdza jego otrzymania. Zachowaj potwierdzenie z banku. **Nikt nie potrzebuje Twojego sześciocyfrowego kodu BLIK, PIN-u ani hasła do banku, aby otrzymać przelew na telefon.**\n\n## 7. Anulowanie, zmiana terminu i zwroty\n\nJeśli rezygnujesz z postoju, anuluj rezerwację w „Moich rezerwacjach” i od razu poinformuj Udostępniającego. Jeśli udostępniasz miejsce i nie możesz go zapewnić, anuluj rezerwację w panelu miejsca, podaj prawdziwy powód oraz niezwłocznie powiadom Rezerwującego.\n\nAplikacja może otworzyć program pocztowy z przygotowaną wiadomością. **Aby powiadomić sąsiada e-mailem, wybierz „Wyślij” w programie pocztowym.** Jeśli postój ma się wkrótce rozpocząć albo już trwa, zadzwoń do sąsiada. Nie polegaj wyłącznie na zmianie statusu w aplikacji.\n\nJeżeli chcecie zmienić termin, najpierw uzgodnijcie nowy przedział i sposób rozliczenia. Sprawdźcie jego dostępność, anulujcie poprzednią rezerwację i potwierdźcie nową. Nie wykonujcie ponownego przelewu, jeżeli wcześniejsza wpłata została już zaliczona na nowy termin.\n\n**Zasady rozliczenia po anulowaniu**\n\n- Gdy którakolwiek ze stron anuluje przed rozpoczęciem postoju, Rezerwujący nie płaci za postój. Udostępniający zwraca całą otrzymaną kwotę.\n- Gdy miejsce od początku jest niedostępne mimo potwierdzenia, Rezerwujący kontaktuje się z Udostępniającym. Jeżeli nie można zapewnić uzgodnionego postoju, przysługuje pełny zwrot.\n- Gdy Udostępniający przerywa już rozpoczęty postój, strony ustalają bezpieczne opuszczenie miejsca. Udostępniający zwraca część ceny proporcjonalną do niewykorzystanego czasu. Przykładowo za niewykorzystane 12 z 24 godzin przy cenie 20 zł zwrot wynosi 10 zł.\n- Jeżeli Rezerwujący z własnej decyzji kończy postój wcześniej lub nie przyjeżdża bez anulowania, cena za zarezerwowany czas pozostaje bez zmian, chyba że strony uzgodnią zwrot lub przepisy stanowią inaczej.\n\nZa zwrot odpowiada właściciel miejsca. Przekazuje należną kwotę bezpośrednio Rezerwującemu w ciągu 7 dni od zdarzenia uzasadniającego zwrot. Anulowanie w aplikacji nie cofa przelewu. Jeżeli nie możesz udokumentować anulowania w aplikacji z powodu awarii, przekaż informację drugiej stronie i zachowaj potwierdzenie kontaktu. Powyższe zasady nie ograniczają praw wynikających z bezwzględnie obowiązujących przepisów.\n\n## 8. Zasady postoju i odpowiedzialność\n\n- Przed przyjazdem ustalcie sposób wjazdu, wyjazdu i zwrotu pilota lub klucza. Rezerwacja nie daje prawa do wejścia do innych części budynku.\n- Parkuj na właściwym miejscu i w jego granicach. Przestrzegaj oznakowania, zasad bezpieczeństwa i regulaminu garażu. Nie blokuj przejazdów, wyjść ani innych pojazdów.\n- Jeżeli rezerwujesz dla gościa, upewnij się, że regulamin budynku na to pozwala. Przekaż gościowi warunki postoju i pozostań dostępny dla Udostępniającego. Nie udostępniaj gościowi swojego konta.\n- Opuść miejsce do końca rezerwacji. Aby zostać dłużej, uzgodnij to z Udostępniającym i sprawdź dostępność kolejnego terminu. Nie zakładaj, że puste miejsce nadal jest wolne.\n- Gdy miejsce jest zajęte, nie parkuj samowolnie na innym stanowisku. Skontaktuj się z Udostępniającym, a w razie potrzeby z zarządcą obiektu.\n\nJeżeli dojdzie do szkody, zabezpiecz miejsce, o ile jest to bezpieczne, powiadom zainteresowanych i udokumentuj zdarzenie z poszanowaniem prywatności innych osób. W razie bezpośredniego zagrożenia życia lub zdrowia wezwij pomoc.\n\nOperator nie prowadzi parkingu strzeżonego, nie przejmuje pojazdu pod opiekę i nie zarządza bramą. Użytkownicy odpowiadają za swoje działania na zasadach wynikających z prawa. Operator ponosi odpowiedzialność za świadczone przez siebie usługi zgodnie z obowiązującymi przepisami.\n\n## 9. Czat, ogłoszenia i prywatność\n\nKorzystaj z czatu i danych kontaktowych w sprawach związanych z miejscem, rezerwacją lub rozliczeniem. Nie wykorzystuj ich do reklamy, rozsyłania niezamówionych wiadomości ani tworzenia baz kontaktów.\n\nWybierając „Udostępnij na FB”, możesz skopiować tekst ogłoszenia do schowka i otworzyć grupę na Facebooku. Samodzielnie sprawdzasz treść, termin i odbiorców oraz decydujesz o publikacji. Link może zawierać kod zaproszenia. Nie zamieszczaj go na publicznie dostępnych stronach. Po zmianie dostępności popraw lub usuń nieaktualny post. Zmiana w aplikacji nie zmienia wpisu na Facebooku.\n\nCzłonkowie bloku mogą widzieć m.in. e-mail Udostępniającego oraz numer telefonu do przelewu. Osoby z rozszerzonymi uprawnieniami mogą mieć dostęp do danych kont, rezerwacji i rozmów w zakresie potrzebnym do obsługi serwisu. Szczegóły przetwarzania danych, okresy przechowywania i prawa użytkowników opisuje Polityka prywatności dostępna w stopce. Ustawienia statystyk zmienisz w „Ustawieniach prywatności”.\n\n## 10. Niedozwolone działania i zgłaszanie nadużyć\n\nZabronione jest dostarczanie treści bezprawnych. Nie wolno w szczególności:\n\n- oferować cudzych miejsc bez zgody, zamieszczać fałszywych ogłoszeń, tworzyć fikcyjnych rezerwacji ani celowo blokować terminów,\n- wyłudzać pieniędzy lub danych, nękać, grozić, publikować cudzych danych bez uprawnienia ani naruszać praw innych osób,\n- przekazywać zaproszeń osobom nieuprawnionym, omijać ograniczeń dostępu, podszywać się pod obsługę lub zakłócać działania serwisu,\n- wykorzystywać uprawnień administracyjnych do prywatnych celów, w tym przeglądania cudzej korespondencji bez związku z obsługą zgłoszenia lub bezpieczeństwem.\n\nAby zgłosić naruszenie, napisz na [admin@parkujusasiada.pl](mailto:admin@parkujusasiada.pl). Wskaż, gdzie znaleźć treść lub zdarzenie, np. nazwę bloku, numer miejsca i termin. Opisz problem i podaj sposób kontaktu. Prześlij tylko informacje potrzebne do wyjaśnienia sprawy.\n\nOperator może poprosić o wyjaśnienia, usunąć naruszającą zasady treść, ograniczyć uprawnienia lub czasowo zawiesić dostęp w zakresie koniecznym do usunięcia zagrożenia. Przy poważnym lub powtarzającym się naruszeniu może zakończyć prowadzenie konta. W miarę możliwości najpierw umożliwi poprawienie naruszenia. W razie pilnego zagrożenia może zareagować od razu.\n\nOperator przekaże użytkownikowi przyczynę, zakres i przewidywany czas ograniczenia, chyba że zabrania tego prawo. Użytkownik może poprosić o ponowne rozpatrzenie sprawy na zasadach opisanych w pkt 11.\n\n## 11. Kontakt, reklamacje i spory\n\nW stopce wybierz „Zgłoś błąd w działaniu serwisu” lub „Napisz do nas”. Możesz także wysłać reklamację bezpośrednio na [admin@parkujusasiada.pl](mailto:admin@parkujusasiada.pl). W sekcji „About” znajdziesz instrukcję oraz formularz opinii. Wysłanie opinii nie jest warunkiem złożenia reklamacji.\n\nW reklamacji opisz problem, podaj datę zdarzenia, oczekiwane rozwiązanie i adres do odpowiedzi. Jeśli to potrzebne, wskaż blok, miejsce i termin. Nie przesyłaj kodów jednorazowych ani danych logowania. Jeżeli do wyjaśnienia sprawy będą potrzebne dodatkowe informacje, Operator o nie poprosi.\n\nOperator odpowie e-mailem w ciągu 14 dni od otrzymania reklamacji lub prośby o ponowne rozpatrzenie sprawy. Złożenie reklamacji nie ogranicza prawa do dochodzenia roszczeń przed sądem.\n\nSpór o dostęp do miejsca, kwotę przelewu lub zwrot zgłoś przede wszystkim drugiej stronie. Problem z wykonaniem przelewu zgłoś swojemu bankowi. Błąd w obliczeniu lub wyświetleniu kwoty w aplikacji zgłoś Operatorowi. Operator może pomóc wyjaśnić działanie aplikacji i przyjąć zgłoszenie nadużycia. Nie może samodzielnie cofnąć przelewu ani rozstrzygnąć sporu między sąsiadami.\n\n## 12. Rezygnacja z konta i zmiany regulaminu\n\nMożesz w każdej chwili bezpłatnie zakończyć korzystanie z konta. Wyślij prośbę o jego usunięcie na [admin@parkujusasiada.pl](mailto:admin@parkujusasiada.pl), najlepiej z adresu używanego do logowania. Operator może poprosić o potwierdzenie tożsamości. Samo wylogowanie lub usunięcie skrótu z telefonu nie usuwa konta.\n\nPrzed zamknięciem konta sprawdź przyszłe rezerwacje, powiadom drugą stronę i uzgodnij rozliczenia. Zamknięcie konta nie cofa dokonanych płatności ani nie wygasza istniejących roszczeń. Dane potrzebne do rozpatrzenia sporu mogą być przechowywane zgodnie z Polityką prywatności.\n\nOperator może zmienić regulamin z powodu zmian prawa, zabezpieczeń, funkcji serwisu lub zasad obsługi rezerwacji. O istotnych zmianach powiadomi użytkowników e-mailem, przekaże nową treść lub jej kopię do zapisania oraz poda datę wejścia zmian w życie co najmniej 14 dni wcześniej. Krótszy termin może wynikać z obowiązku prawnego lub pilnej potrzeby usunięcia zagrożenia bezpieczeństwa. Operator wyjaśni wówczas przyczynę.\n\nJeżeli nie akceptujesz nowych warunków, możesz przed ich wejściem w życie zrezygnować z konta. Do wcześniej potwierdzonych rezerwacji stosuje się warunki obowiązujące w chwili potwierdzenia, chyba że bezwzględnie obowiązujące przepisy stanowią inaczej. Jeżeli zmiana wymaga odrębnej zgody, Operator poprosi o nią przed zastosowaniem zmienionych warunków.\r\n\r\n"</script>
+<script type="application/json" id="policy-backup">"# Polityka prywatności\n\nParkuj u Sąsiada · parkujusasiada.pl · Wersja 1.0\n\n## 1. Kto odpowiada za Twoje dane?\n\nAdministratorem danych osobowych zbieranych za pośrednictwem serwisu ParkujUSąsiada / parkujusasiada.pl jest twórca i operator serwisu. Kontakt z Administratorem w sprawach związanych z przetwarzaniem danych osobowych możliwy jest pod adresem e-mail: [admin@parkujusasiada.pl](mailto:admin@parkujusasiada.pl).\n\nSerwis prowadzi osoba prywatna. Poniżej opisujemy, jak korzystamy z Twoich danych i jakie masz prawa.\n\n## 2. Jakie dane są potrzebne i po co?\n\nDane otrzymujemy od Ciebie, z Twojej przeglądarki oraz od innych użytkowników, np. gdy właściciel miejsca odpowiada na Twoją wiadomość lub odwołuje rezerwację.\n\n- **Konto i blok.** Na Twój e-mail wysyłamy jednorazowy kod logowania. Zapisujemy adres e-mail, identyfikator konta, uprawnienia i członkostwo w blokach. Przy tworzeniu bloku zapisujemy jego nazwę lub adres, kod zaproszenia, identyfikator twórcy oraz opcjonalny link do grupy na Facebooku. Bez e-maila nie zalogujesz się, a bez dołączenia do bloku nie skorzystasz z jego tablicy.\n- **Udostępnianie miejsca.** Podajesz numer miejsca, informacje o jego położeniu, telefon kontaktowy i dostępne terminy. Możesz dodać opis. Przy płatnym terminie podajesz stawkę i telefon do przelewu BLIK. Przelew wykonujesz poza aplikacją. Nie prosimy o kod BLIK ani o dane logowania do banku.\n- **Rezerwacja.** Potrzebujemy oznaczenia osoby rezerwującej, np. imienia, telefonu, wybranego miejsca i terminu. Numer rejestracyjny auta jest opcjonalny. Zapisujemy również e-mail z konta, kwotę, status rezerwacji i informacje o anulowaniu. Bez wymaganych danych nie będzie możliwe udostępnienie lub zarezerwowanie miejsca.\n- **Czat.** Jeśli z niego korzystasz, zapisujemy treść i czas wysłania wiadomości, dane nadawcy, w tym e-mail, oraz powiązanie rozmowy z miejscem i rozmówcami. Nie wpisuj kodów do garażu ani zbędnych danych innych osób.\n\nTe dane służą wykonaniu umowy o korzystanie z serwisu lub podjęciu działań na Twoje żądanie przed jej zawarciem (art. 6 ust. 1 lit. b RODO).\n\n## 3. Kto może zobaczyć informacje o Tobie?\n\n- **Osoby z linkiem zaproszenia** mogą zobaczyć nazwę bloku przed zalogowaniem, a po zalogowaniu do niego dołączyć. Sam kod nie potwierdza miejsca zamieszkania. Udostępniaj go tylko osobom, które chcesz zaprosić.\n- **Członkowie bloku** widzą ofertę miejsca, opis, adres e-mail właściciela, dostępność, zajętość i ceny. Telefon do BLIK może być widoczny już przed rezerwacją. W zależności od uprawnień bazy urządzenia członków bloku mogą również pobierać dane kontaktowe i dane rezerwacji, w tym numer rejestracyjny, nawet gdy oś czasu pokazuje tylko zajętość.\n- **Strony rezerwacji** korzystają z danych kontaktowych, aby uzgodnić szczegóły. Właściciel może zobaczyć m.in. imię, e-mail, telefon i podany numer rejestracyjny.\n- **Rozmówcy i osoby obsługujące serwis** mają dostęp do wiadomości zgodnie z uprawnieniami. Administrator z rozszerzonymi uprawnieniami może przeglądać dane różnych bloków, rozmowy i widok konta użytkownika w celu obsługi serwisu i wyjaśniania zgłoszeń.\n\n## 4. Kontakt, bezpieczeństwo i roszczenia\n\n„Napisz do nas” i „Zgłoś błąd” otwierają program pocztowy z przygotowaną wiadomością. Dopiero po wysłaniu otrzymujemy adres nadawcy, treść, wersję aplikacji i podane przez Ciebie informacje. W sprawach związanych z wykonaniem usługi podstawą jest art. 6 ust. 1 lit. b RODO. Na inne pytania odpowiadamy w uzasadnionym interesie administratora, którym jest prowadzenie korespondencji i usprawnianie serwisu (art. 6 ust. 1 lit. f RODO).\n\nPrzy połączeniu dostawcy mogą rejestrować adres IP, czas i adres żądania, informacje o przeglądarce i błędach. Służy to zapewnieniu działania serwisu, wykrywaniu awarii i przeciwdziałaniu nadużyciom. W razie sporu możemy zachować niezbędne dane w celu ustalenia, dochodzenia lub obrony roszczeń. To nasze prawnie uzasadnione interesy (art. 6 ust. 1 lit. f RODO).\n\n## 5. Udostępnianie na Facebooku\n\nGdy wybierasz „Udostępnij na FB” przy terminie, aplikacja kopiuje do schowka numer miejsca, daty, godziny i link z kodem zaproszenia. Otwiera grupę, ale to Ty decydujesz o publikacji. Link może zostać przekazany dalej. Usunięcie terminu nie usuwa posta ani zawartości schowka. Po przejściu na Facebooka obowiązuje [polityka prywatności Meta](https://www.facebook.com/privacy/policy/).\n\n## 6. Pamięć przeglądarki i opcjonalne statystyki\n\nAby utrzymać sesję, zapamiętać wybór prywatności, wybrany motyw oraz przeczytane rozmowy, korzystamy z pamięci lokalnej przeglądarki. Ustawienia i oznaczenia odczytu pozostają do ich zmiany lub wyczyszczenia danych strony. Wylogowanie kończy sesję. Wyczyszczenie pamięci przeglądarki nie usuwa konta.\n\n**Google Analytics 4 uruchamiamy za Twoją zgodą.** Chcemy wiedzieć, jak często odwiedzacie serwis i korzystacie z logowania, rezerwacji i kopiowania numeru BLIK. Statystyki mogą obejmować identyfikatory przeglądarki i sesji, rodzaj urządzenia, przybliżony region, odwiedzaną stronę i rodzaj wykonanej czynności. Google wykorzystuje adres IP przy obsłudze połączenia. Nie używamy statystyk do reklam.\n\nPodstawą jest art. 6 ust. 1 lit. a RODO oraz w zakresie dostępu do urządzenia art. 399 Prawa komunikacji elektronicznej. Pliki cookie _ga i _ga_* rozróżniają przeglądarki i sesje. W tej wersji ustawiamy ich ważność na maksymalnie 180 dni bez automatycznego przedłużania przy każdej wizycie.\n\n**Zgodę możesz wycofać** w stopce w sekcji „Informacje” przez „Ustawienia prywatności”. Odmowa nie ogranicza korzystania z aplikacji. Wybór zapamiętujemy na 180 dni w danej przeglądarce. Wycofanie zgody nie wpływa na zgodność z prawem wcześniejszego przetwarzania.\n\n## 7. Dostawcy i przekazywanie danych poza EOG\n\n- [Hostido](https://hostido.net.pl/) zapewnia hosting strony i obsługę poczty.\n- [Supabase](https://supabase.com/privacy) obsługuje bazę danych, uwierzytelnianie i logowanie kodem e-mail. Przy dostarczaniu wiadomości uczestniczą dostawcy poczty.\n- [Google](https://policies.google.com/privacy?hl=pl) dostarcza czcionki i po wyrażeniu zgody obsługuje statystyki. Biblioteki strony pobieramy z jsDelivr i Tailwind CSS. Przy ładowaniu tych zasobów przeglądarka przekazuje dostawcom adres IP i dane techniczne połączenia, także po odmowie analityki.\n\nDane mogą być udostępnione uprawnionym organom w zakresie wymaganym prawem (art. 6 ust. 1 lit. c RODO).\n\nDostawcy i ich podwykonawcy mogą przetwarzać dane poza Europejskim Obszarem Gospodarczym, m.in. w USA. W zależności od odbiorcy podstawą przekazania może być decyzja Komisji Europejskiej o odpowiednim poziomie ochrony, w tym dla podmiotów objętych EU–US Data Privacy Framework, lub standardowe klauzule umowne z odpowiednimi zabezpieczeniami. Informacje o stosowanych zabezpieczeniach i ich kopię można uzyskać, pisząc do administratora.\n\n## 8. Jak długo przechowujemy dane?\n\n- Dane konta, powiązania z blokiem i informacje o miejscach przechowujemy przez okres korzystania z danej funkcji, do usunięcia konta, opuszczenia bloku lub usunięcia miejsca, z uwzględnieniem poniższych okresów.\n- Rezerwacje przechowujemy przez **90 dni** od zakończenia lub anulowania. Wiadomości na czacie przez **90 dni** od wysłania.\n- Korespondencję z obsługą przechowujemy przez **12 miesięcy** od zamknięcia sprawy.\n- Logi bezpieczeństwa zachowujemy przez czas potrzebny do wykrycia i wyjaśnienia incydentów. Usunięte dane mogą pozostawać w kopiach do nadpisania w cyklu kopii zapasowych dostawcy.\n- Szczegółowe dane analityczne podlegają okresowi retencji ustawionemu w usłudze Google Analytics. Usunięcie cookie w przeglądarce nie usuwa wcześniej zebranych statystyk.\n- Jeżeli konkretne dane są potrzebne w związku z roszczeniem, możemy je zachować do przedawnienia roszczenia, a w razie postępowania do jego zakończenia i wykonania rozstrzygnięcia.\n\n## 9. Twoje prawa i usunięcie konta\n\nNa zasadach określonych w RODO możesz uzyskać dostęp do danych i ich kopię, żądać sprostowania, usunięcia oraz ograniczenia przetwarzania. Możesz też żądać przeniesienia dostarczonych przez Ciebie danych przetwarzanych automatycznie na podstawie zgody lub umowy.\n\n**Prawo sprzeciwu.** Gdy podstawą jest uzasadniony interes, możesz wnieść sprzeciw z przyczyn związanych z Twoją szczególną sytuacją. Zaprzestaniemy przetwarzania, chyba że wykażemy ważne nadrzędne podstawy lub dane będą potrzebne do ustalenia, dochodzenia lub obrony roszczeń.\n\nAby skorzystać ze swoich praw, w tym poprosić o usunięcie konta, napisz na [admin@parkujusasiada.pl](mailto:admin@parkujusasiada.pl), najlepiej z adresu użytego przy logowaniu. Nie wysyłaj kodu logowania. W razie uzasadnionych wątpliwości możemy poprosić o informacje potrzebne do potwierdzenia tożsamości.\n\nOdpowiemy bez zbędnej zwłoki, najpóźniej w ciągu miesiąca. W razie dużej liczby lub złożoności wniosków możemy przedłużyć termin o dwa miesiące. W pierwszym miesiącu wyjaśnimy przyczynę przedłużenia. Możesz też [złożyć skargę do Prezesa UODO](https://uodo.gov.pl/pl/493/155).\n\n## 10. Automatyczne decyzje i zmiany polityki\n\nAplikacja sprawdza dostępność terminów i oblicza cenę. Nie podejmujemy wyłącznie automatycznych decyzji, w tym opartych na profilowaniu, które wywołują wobec Ciebie skutki prawne lub podobnie istotnie na Ciebie wpływają.\n\nAktualną wersję znajdziesz w stopce serwisu. O istotnych zmianach poinformujemy w aplikacji.\r\n"</script>
 
     <!-- PŁYWAJĄCY PRZYCISK CZATU (NAPISZ DO WŁAŚCICIELA / WIADOMOŚCI) -->
     <button id="floating-chat-btn" type="button" onclick="openChatDrawer()" class="hidden fixed bottom-5 right-4 sm:right-6 z-30 px-4 py-3 rounded-full btn-accent shadow-xl flex items-center gap-2 font-bold text-xs sm:text-sm cursor-pointer">
@@ -696,7 +743,7 @@
                     <span class="w-8 h-8 rounded-xl bg-accent-icon text-white font-extrabold flex items-center justify-center text-sm">P</span>
                     <div>
                         <h3 class="text-lg font-extrabold text-slate-900 leading-tight">O aplikacji Parkuj u Sąsiada</h3>
-                        <p class="text-[11px] text-slate-500">Wersja v2.3.7 • Instrukcja i kontakt</p>
+                        <p class="text-[11px] text-slate-500">Wersja v2.3.10 • Instrukcja i kontakt</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeModal('modal-about')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold cursor-pointer">✕</button>
@@ -1068,7 +1115,7 @@
         <div class="relative z-10 bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
             <div class="flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2">
-                    <span class="px-2.5 py-1 rounded-full badge-accent font-extrabold text-xs">v2.3.7</span>
+                    <span class="px-2.5 py-1 rounded-full badge-accent font-extrabold text-xs">v2.3.10</span>
                     <h3 class="text-lg font-extrabold text-slate-900">Co nowego w aplikacji?</h3>
                 </div>
                 <button type="button" onclick="closeModal('modal-changelog')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold cursor-pointer">✕</button>
@@ -1135,7 +1182,7 @@
 
     <script>
         // ==================== STAŁE I KONFIGURACJA ====================
-        const APP_VERSION = '2.3.7';
+        const APP_VERSION = '2.3.10';
         const PRIMARY_SUPER_ADMIN_EMAIL = 'parkujusasiada@gmail.com';
         const SUPPORT_INBOX_EMAIL = 'admin@parkujusasiada.pl';
 
@@ -1143,23 +1190,131 @@
         const DEFAULT_SUPABASE_KEY = 'sb_publishable_U0xNEseKCVTqbhOVBoBIWA_l9W5I1Ro';
 
         // ==================== ANALITYKA (GTM / GOOGLE ANALYTICS) ====================
-        function trackAnalyticsEvent(eventName, params = {}) {
-            try {
-                const payload = {
-                    event: eventName,
-                    app_version: APP_VERSION,
-                    building_id: activeBuildingId || 'none',
-                    ...params
-                };
-                if (typeof window.gtag === 'function') {
-                    window.gtag('event', eventName, payload);
-                } else if (Array.isArray(window.dataLayer)) {
-                    window.dataLayer.push(payload);
-                }
-            } catch (e) {
-                console.warn('Analytics event error:', e);
-            }
+        const choiceKey = 'pus_stats_v1', gaId = 'G-BD4CFQSDLV';
+let statsEnabled = false, statsScript = false, expiryTimer;
+function readChoice() {
+    try {
+        const c = JSON.parse(localStorage.getItem(choiceKey));
+        if (typeof c?.yes === 'boolean' && c.until > Date.now()) return c;
+    } catch {}
+    return null;
+}
+function clearGaCookies() {
+    const host = location.hostname;
+    for (const entry of document.cookie.split(';')) {
+        const key = entry.split('=')[0].trim();
+        if (!/^_ga(?:_|$)/.test(key)) continue;
+        for (const domain of ['',host,'parkujusasiada.pl']) {
+            document.cookie = key + '=; Max-Age=0; Path=/' + (domain ? '; Domain=' + domain : '');
         }
+    }
+}
+function analyticsCommand(){ window.dataLayer.push(arguments); }
+function syncStats(){
+    clearTimeout(expiryTimer);
+    const choice = readChoice();
+    statsEnabled = choice?.yes === true;
+    window['ga-disable-' + gaId] = !statsEnabled;
+    if (choice) expiryTimer = setTimeout(syncStats, Math.min(2147483000, Math.max(100,choice.until-Date.now())));
+    if (!statsEnabled) {
+        if (statsScript) analyticsCommand('consent','update',{analytics_storage:'denied'});
+        clearGaCookies();
+        return;
+    }
+    if (statsScript) {
+        analyticsCommand('consent','update',{analytics_storage:'granted'});
+        return;
+    }
+    statsScript = true;
+    window.dataLayer = window.dataLayer || [];
+    analyticsCommand('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+    analyticsCommand('js', new Date());
+    analyticsCommand('config',gaId,{
+        allow_google_signals:false,allow_ad_personalization_signals:false,
+        cookie_expires:15552000,cookie_update:false,
+        page_location:location.origin + location.pathname,page_referrer:''
+    });
+    const script = document.createElement('script');
+    script.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId;
+    script.async = true;
+    document.head.appendChild(script);
+}
+function trackAnalyticsEvent(eventName){
+    if (statsEnabled && readChoice()?.yes) analyticsCommand('event',eventName,{app_version:APP_VERSION});
+}
+function showChoices(){
+    const c = readChoice();
+    document.getElementById('choice-status').textContent = c ? (c.yes ? 'Statystyki są włączone.' : 'Statystyki są wyłączone.') : '';
+    document.getElementById('no-ga').textContent = 'Odrzuć';
+    document.getElementById('choices').showModal();
+}
+function chooseStats(yes){
+    try {
+        localStorage.setItem(choiceKey, JSON.stringify({yes,until:Date.now()+15552000000}));
+        syncStats();
+    } catch {
+        statsEnabled = false;
+        window['ga-disable-'+gaId] = true;
+        showToast('Nie udało się zapisać ustawienia. Statystyki pozostają wyłączone na tej stronie.', 'error');
+    }
+    document.getElementById('choices').close();
+}
+window.addEventListener('storage',e=>{if (!e.key || e.key===choiceKey) syncStats()});
+window.addEventListener('pageshow',e=>{if(e.persisted) syncStats()});
+document.addEventListener('DOMContentLoaded',()=>{
+    syncStats();
+    if (!readChoice()) showChoices();
+});
+function renderPolicy(md,root) {
+    root.replaceChildren();
+    let list;
+    for (const raw of md.split(/\r?\n/)) {
+        const line = raw.trim();
+        if (!line) { list = null; continue; }
+        const prefix = /^(## |# |- )/.exec(line)?.[0] || '';
+        const node = document.createElement(({'## ':'h2','# ':'h1','- ':'li'})[prefix] || 'p');
+        if (prefix === '- ') {
+            if (!list) {list=document.createElement('ul');root.append(list)}
+            list.append(node);
+        } else {list=null;root.append(node)}
+        const content = line.slice(prefix.length);
+        let cursor = 0;
+        for (const m of content.matchAll(/\*\*([^*]+)\*\*|\[([^\]]+)\]\(((?:https:\/\/|mailto:)[^\s)]+)\)/g)) {
+            node.append(content.slice(cursor,m.index));
+            const part = document.createElement(m[1]?'strong':'a');
+            part.textContent = m[1] || m[2];
+            if (m[3]) {part.href=m[3];part.target='_blank';part.rel='noopener noreferrer'}
+            node.append(part);
+            cursor=m.index+m[0].length;
+        }
+        node.append(content.slice(cursor));
+    }
+}
+let documentRequest = 0;
+async function showPolicy(kind = 'privacy') {
+    const request = ++documentRequest;
+    const terms = kind === 'terms';
+    const file = terms ? './regulamin.md' : './polityka-prywatnosci.md';
+    document.getElementById('policy-label').textContent = terms ? 'Regulamin' : 'Polityka prywatności';
+    const modal=document.getElementById('policy'), root=document.getElementById('policy-body');
+    root.textContent='Wczytywanie dokumentu…';
+    modal.showModal();
+    modal.scrollTop=0;
+    try {
+        if(location.protocol==='file:') throw Error();
+        const res=await fetch(file,{cache:'no-store',signal:AbortSignal.timeout(9000)});
+        const md=await res.text();
+        if (request !== documentRequest) return;
+        if (!res.ok || !md.trimStart().startsWith('# ')) throw Error();
+        renderPolicy(md,root);
+    } catch {
+        if (request !== documentRequest) return;
+        renderPolicy(JSON.parse(document.getElementById(terms ? 'terms-backup' : 'policy-backup').textContent),root);
+        const info=document.createElement('p');
+        info.textContent='Nie udało się pobrać dokumentu. Wyświetlamy kopię z wersji aplikacji ' + APP_VERSION + '.';
+        root.prepend(info);
+    }
+}
 
         const ROLE_LABELS = {
             super_admin: 'Super Administrator',
@@ -1169,7 +1324,10 @@
         };
 
         const CHANGELOG_HISTORY = [
-            { version: '2.3.7', label: 'Wersja 2.3.7 (Aktualna)', items: ['Przy udostępnianiu terminu na Facebooku tekst z podglądu trafia do schowka bez dodatkowego okna potwierdzenia.'] },
+            { version: '2.3.10', label: 'Wersja 2.3.10 (Aktualna)', items: ['Regulamin jest dostępny w stopce w sekcji Informacje.'] },
+            { version: '2.3.9', label: 'Wersja 2.3.9', items: ['Zmieniono treść i przyciski banera prywatności.'] },
+            { version: '2.3.8', label: 'Wersja 2.3.8', items: ['Dodano stopkę z formularzami kontaktu i polityką prywatności. Statystyki Google Analytics można włączyć lub wyłączyć w ustawieniach prywatności.'] },
+            { version: '2.3.7', label: 'Wersja 2.3.7', items: ['Przy udostępnianiu terminu na Facebooku tekst z podglądu trafia do schowka bez dodatkowego okna potwierdzenia.'] },
             { version: '2.3.6', label: 'Wersja 2.3.6', items: ['Dodano grafikę i opis podglądu linków na Facebooku.'] },
             { version: '2.3.5', label: 'Wersja 2.3.5', items: ['Przed otwarciem grupy na Facebooku zobaczysz potwierdzenie skopiowania tekstu i instrukcję wklejenia posta.'] },
             { version: '2.3.4', label: 'Wersja 2.3.4', items: ['Na osi czasu możesz skopiować post o wybranym wolnym terminie i otworzyć grupę bloku na Facebooku.'] },
@@ -1857,14 +2015,8 @@ NOTIFY pgrst, 'reload schema';`;
 
         async function onUserAuthenticated(trackLogin = false, isNewUser = false) {
             if (authUser && authUser.id) {
-                if (typeof window.gtag === 'function') {
-                    window.gtag('set', { user_id: authUser.id });
-                }
                 if (trackLogin) {
-                    trackAnalyticsEvent(isNewUser ? 'sign_up' : 'login', {
-                        method: 'email_otp',
-                        user_id: authUser.id
-                    });
+                    trackAnalyticsEvent(isNewUser ? 'sign_up' : 'login');
                 }
             }
 
@@ -2464,9 +2616,7 @@ NOTIFY pgrst, 'reload schema';`;
         }
 
         function copyBlikPhone(blikNumber, spotNumber = '') {
-            trackAnalyticsEvent('blik_phone_copied', {
-                spot_number: spotNumber || 'unknown'
-            });
+            trackAnalyticsEvent('blik_phone_copied');
             copyTextToClipboard(blikNumber, `Skopiowano numer BLIK: ${blikNumber}`);
         }
 
@@ -2489,11 +2639,14 @@ NOTIFY pgrst, 'reload schema';`;
             const textLabel = document.getElementById('feedback-text-label');
             const senderInput = document.getElementById('feedback-sender-email');
 
-            if (currentUser && currentUser.email) {
-                senderInput.value = currentUser.email;
-            }
+            senderInput.value = currentUser?.email || '';
 
-            if (type === 'review') {
+            document.getElementById('feedback-text').placeholder = type === 'contact' ? 'W czym możemy pomóc?' : 'Opisz problem lub podziel się swoją opinią';
+            if (type === 'contact') {
+                titleEl.textContent = 'Napisz do nas';
+                ratingWrap.classList.add('hidden');
+                textLabel.textContent = 'Twoja wiadomość *';
+            } else if (type === 'review') {
                 titleEl.textContent = '⭐ Oceń aplikację Parkuj u Sąsiada';
                 ratingWrap.classList.remove('hidden');
                 textLabel.textContent = 'Twoja opinia lub pomysł na rozwój *';
@@ -2518,7 +2671,7 @@ NOTIFY pgrst, 'reload schema';`;
             if (!message) return;
 
             const isReview = type === 'review';
-            const subject = isReview
+            const subject = type === 'contact' ? 'Wiadomość z Parkuj u Sąsiada' : isReview
                 ? `Opinia o aplikacji Parkuj u Sąsiada (${rating})`
                 : `Zgłoszenie błędu – Parkuj u Sąsiada (${APP_VERSION})`;
 
@@ -3112,11 +3265,7 @@ NOTIFY pgrst, 'reload schema';`;
                 return;
             }
 
-            trackAnalyticsEvent('reservation_modal_opened', {
-                spot_id: spotId,
-                spot_number: spot.spot_number,
-                source
-            });
+            trackAnalyticsEvent('reservation_modal_opened');
 
             const spotBookings = state.bookings.filter(b => b.spot_id === spotId && b.status !== 'cancelled');
             const spotAvails = state.availabilities.filter(a => a.spot_id === spotId);
@@ -3239,12 +3388,7 @@ NOTIFY pgrst, 'reload schema';`;
                 const { error } = await supabaseClient.from('bookings').insert(newBooking);
                 if (error) throw error;
 
-                trackAnalyticsEvent('reservation_confirmed', {
-                    spot_id: spotId,
-                    spot_number: spot.spot_number,
-                    value: total,
-                    currency: 'PLN'
-                });
+                trackAnalyticsEvent('reservation_confirmed');
 
                 closeModal('modal-book-spot');
                 await refreshAllData();
@@ -4262,4 +4406,5 @@ NOTIFY pgrst, 'reload schema';`;
 </dialog>
 </body>
 </html>
+
 
